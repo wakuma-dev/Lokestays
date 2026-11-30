@@ -9,7 +9,7 @@ export default function Logo(){
             <img 
               src={Logo1}
               alt="lokestays logo"
-              className="w-[160px] h-auto hidden md:block" 
+              className="w-[160px] h-auto hidden sm:block" 
               />
             
         </picture>

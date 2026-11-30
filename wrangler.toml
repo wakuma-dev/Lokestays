@@ -1,0 +1,7 @@
+name = "lokestays-location-service"
+main = "workers/location-service/src/index.ts"
+compatibility_date = "2026-11-30"
+
+[vars]
+OVERPASS_URL = "https://ethiopia.overpass.openplaceguide.org/api/interpreter"
+ALLOWED_ORIGINS = "http://localhost:5173"
