@@ -19,6 +19,23 @@ then set `VITE_LOCATION_API_URL` to the full HTTPS URL printed by Wrangler
 build environment. The Worker allows the local Vite origin and
 `https://wakuma-dev.github.io`.
 
+## Reservation requests
+
+Guests choose check-in and check-out dates, transfer the displayed total to the
+host's listed payment account, and upload a JPG, PNG, or WebP payment screenshot
+(maximum 5 MB). Hosts can review screenshots and confirm or decline requests
+from their property page. Payments are manual; the app does not contact or
+verify payments with the listed banks or mobile-money providers.
+
+Deploy the Firestore and Storage rules before using this flow:
+
+```sh
+firebase deploy --only firestore:rules,storage
+```
+
+Public host profiles contain only the host's full name and join date. Existing
+hosts' public profiles are created or refreshed the next time they sign in.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

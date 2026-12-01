@@ -2,7 +2,10 @@ import { useNearbyPlaces } from "@/feature/location/queries/useNearbyPlaces";
 import type { Coordinates } from "@/feature/location/types/location.types";
 interface LocationHighlightsProps {
   coordinates: Coordinates;
+  neighborhood?: string;
+  city?: string;
 }
+
 const CATEGORY_LABELS: Record<string, string> = {
   attraction: "Attractions",
   nature: "Nature",
@@ -11,16 +14,10 @@ const CATEGORY_LABELS: Record<string, string> = {
   transportation: "Transportation",
 };
 
-function formatDistance(distanceMeters: number): string {
-  if (distanceMeters < 1000) {
-    return `${Math.round(distanceMeters)} m`;
-  }
-
-  return `${(distanceMeters / 1000).toFixed(1)} km`;
-}
-
 export default function LocationHighlights({
   coordinates,
+  neighborhood,
+  city,
 }: LocationHighlightsProps) {
   const {
     data,
@@ -73,13 +70,33 @@ export default function LocationHighlights({
   }
 
   const places = data?.places.slice(0, 5) ?? [];
+  const nearbyLandmark = places[0];
+  const nearbyCategories = [
+    ...new Set(
+      places.map((place) =>
+        (CATEGORY_LABELS[place.category] ?? place.category).toLowerCase(),
+      ),
+    ),
+  ];
+  const heading = nearbyLandmark
+    ? `Near ${nearbyLandmark.name}`
+    : neighborhood?.trim()
+      ? `Near ${neighborhood.trim()}`
+      : city?.trim()
+        ? `Explore ${city.trim()}`
+        : "Explore the neighborhood";
+  const description = nearbyLandmark
+    ? `Discover ${nearbyCategories.join(", ")} around ${neighborhood?.trim() || city?.trim() || "this property"}.`
+    : "Discover places and attractions around this property.";
 
   return (
     <section className="space-y-3">
       <div className="flex flex-col space-y-1.5">
-        <h2 className="text-[16px] leading-[20px] tracking-tight text-[#222222] font-medium">What's nearby</h2>
+        <h2 className="text-[16px] leading-[20px] tracking-tight text-[#222222] font-medium">
+          {heading}
+        </h2>
         <p className="text-[14px] leading-[16px] text-[#6c6c6c] tracking-normal font-normal">
-          Places and attractions around this property.
+          {description}
         </p>
       </div>
 
@@ -89,6 +106,9 @@ export default function LocationHighlights({
         </p>
       ) : (
         <div className="space-y-3">
+          <h3 className="text-[14px] font-medium text-[#222222]">
+            Nearby places
+          </h3>
           {places.map((place) => (
             <article
               key={place.id}
@@ -101,10 +121,6 @@ export default function LocationHighlights({
                   {CATEGORY_LABELS[place.category] ?? place.category}
                 </p>
               </div>
-
-              <span className="shrink-0 text-sm text-muted-foreground">
-                {formatDistance(place.distanceMeters)}
-              </span>
             </article>
           ))}
         </div>

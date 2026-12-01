@@ -1,28 +1,59 @@
 import { useRef, useState } from "react";
 import { useParams } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
-import { ArrowLeft, Share2, Heart, AlertCircle, RefreshCw } from "lucide-react";
+import {
+  ArrowLeft,
+  Share2,
+  Heart,
+  AlertCircle,
+  RefreshCw,
+} from "lucide-react";
 
 import { usePropertyQuery } from "@/feature/properties";
+import ReservationPanel from "@/feature/properties/components/ReservationPanel";
 import LocationHighlights from "@/feature/properties/components/LocationHighlights";
-
+import { getPublicHostProfile } from "@/feature/profile/api/profile.api";
+import BookingCard from "@/feature/properties/components/booking/BookingCard";
+import BookingInfo from "@/feature/properties/components/booking/Bookinginfo"
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardFooter,
-  CardDescription,
-} from "@/components/ui/card";
-
 import ProfileDetailsSkeleton from "./ProfileDetailsSkeleton";
 
-const currencyFormatter = new Intl.NumberFormat("en-ET", {
-  style: "currency",
-  currency: "ETB",
-  maximumFractionDigits: 0,
-});
+function formatAmenityName(amenity: string): string {
+  return amenity
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+function getAmenityDescription(
+  amenity: string,
+  city: string | undefined,
+): string | null {
+  const normalizedAmenity = amenity.trim().toLowerCase().replace(/[-_]+/g, " ");
+  const destination = city || "the area";
+
+  if (normalizedAmenity === "hot tub") {
+    return `A relaxing place to unwind after exploring ${destination}.`;
+  }
+
+  if (normalizedAmenity === "kitchen") {
+    return "Prepare meals during your stay.";
+  }
+
+  if (normalizedAmenity === "indoor fireplace") {
+    return "Settle in by the fireplace during your stay.";
+  }
+
+  if (normalizedAmenity === "waterfront") {
+    return "Stay close to the water.";
+  }
+
+  if (normalizedAmenity === "air conditioning") {
+    return "Keep comfortable indoors.";
+  }
+
+  return null;
+}
 
 export default function PropertyDetails() {
   const { propertyId } = useParams({
@@ -37,6 +68,14 @@ export default function PropertyDetails() {
     isFetching,
     refetch,
   } = usePropertyQuery({ propertyId });
+
+  const { data: hostProfile } = useQuery({
+    queryKey: ["publicHostProfiles", property?.hostId],
+    queryFn: () => getPublicHostProfile(property?.hostId ?? ""),
+    enabled: Boolean(property?.hostId),
+    staleTime: 1000 * 60 * 15,
+    retry: false,
+  });
 
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -120,15 +159,36 @@ export default function PropertyDetails() {
     (first, second) => first.position - second.position,
   );
 
+  const propertyAmenities = [
+    ...new Map(
+      [...property.amenities, ...property.roomAmenities].map((amenity) => [
+        amenity.trim().toLowerCase(),
+        amenity,
+      ]),
+    ).values(),
+  ];
+
+  const amenityHighlights = propertyAmenities
+    .map((amenity) => ({
+      name: formatAmenityName(amenity),
+      description: getAmenityDescription(amenity, city),
+    }))
+    .filter(
+      (highlight): highlight is { name: string; description: string } =>
+        highlight.description !== null,
+    )
+    .slice(0, 3);
+
   const hasValidCoordinates =
-  property.location !== null &&
-  property.location !== undefined &&
-  Number.isFinite(property.location.latitude) &&
-  Number.isFinite(property.location.longitude) &&
-  property.location.latitude >= -90 &&
-  property.location.latitude <= 90 &&
-  property.location.longitude >= -180 &&
-  property.location.longitude <= 180;
+    property.location !== null &&
+    property.location !== undefined &&
+    Number.isFinite(property.location.latitude) &&
+    Number.isFinite(property.location.longitude) &&
+    property.location.latitude >= -90 &&
+    property.location.latitude <= 90 &&
+    property.location.longitude >= -180 &&
+    property.location.longitude <= 180;
+
   const handleGalleryScroll = () => {
     const gallery = galleryRef.current;
 
@@ -145,7 +205,6 @@ export default function PropertyDetails() {
     );
   };
 
-  // Share property.
   const handleShare = async () => {
     try {
       if (navigator.share) {
@@ -178,13 +237,12 @@ export default function PropertyDetails() {
     : "";
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-6xl sm:px-4 sm:pt-28 md:px-6 md:pt-36">
+    <main className="mx-auto min-h-screen w-full max-w-6xl pb-8 sm:px-4 sm:pt-28 md:px-6 md:pt-36">
       <Helmet>
         <title>{title} | Lokestays</title>
         <meta name="description" content="" />
       </Helmet>
 
-      {/* Desktop title */}
       <div className="hidden sm:block">
         <h1 className="text-[26px] font-medium leading-[30px] tracking-tight text-[#222222]">
           {title}
@@ -295,7 +353,7 @@ export default function PropertyDetails() {
       )}
 
       {/* Mobile property information */}
-      <section className="relative z-10 -mt-6 rounded-t-[28px] px-5 pb-10 pt-8 sm:hidden">
+      <section className="relative z-10 -mt-6 rounded-t-[28px] px-5 pb-8 pt-8 sm:hidden">
         <h1 className="text-center text-2xl font-semibold leading-tight tracking-tight text-[#222222]">
           {title}
         </h1>
@@ -305,132 +363,133 @@ export default function PropertyDetails() {
             {locationText}
           </p>
         )}
+      </section>
 
-        <p className="mt-2 text-center text-muted-foreground">
-          {property.guestCapacity} guests · {property.bedrooms} bedrooms ·{" "}
-          {property.beds} beds · {property.bathrooms} baths
-        </p>
-
-        <div className="mt-8 border-t border-border pt-6">
-          <p className="text-xl font-semibold">
-            {currencyFormatter.format(property.pricePerNight)}
-
-            <span className="ml-1 text-sm font-normal text-muted-foreground">
-              per night
-            </span>
-          </p>
-        </div>
-
-        {property.amenities.length > 0 && (
-          <div className="mt-8 border-t border-border pt-6">
-            <h2 className="text-xl font-semibold">
-              What this place offers
-            </h2>
-
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {property.amenities.map((amenity) => (
-                <li
-                  key={amenity}
-                  className="rounded-full bg-muted px-3 py-1 text-sm"
-                >
-                  {amenity}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+      {/* Mobile booking card */}
+      <section className="px-5 pb-6 sm:hidden">
+        <BookingCard
+          pricePerNight={property.pricePerNight}
+          guestCapacity={property.guestCapacity}
+        />
       </section>
 
       {/* Desktop property information */}
-      <section className="mt-4 hidden w-full grid-cols-3 gap-3 sm:grid">
-        <div className="col-span-2 flex hidden flex-col items-start gap-0.5 sm:flex">
-          <h2 className="text-[22px] font-medium leading-[26px] tracking-normal text-[#222222]">
-            Entire rental unit in {property.location?.city}
-          </h2>
+      <div className="mt-6 hidden grid-cols-3 gap-3 sm:grid">
 
-          <p className="text-[16px] font-normal leading-[20px] tracking-normal text-[#222222]">
-            {property.guestCapacity} guests · {property.bedrooms} bedrooms ·{" "}
-            {property.beds} beds · {property.bathrooms} bathrooms
-          </p>
-          {hasValidCoordinates && property.location && (
-        <LocationHighlights
-          coordinates={{
-            latitude: property.location.latitude,
-            longitude: property.location.longitude,
-          }}
-        />
-      )}
-        </div>
+        {/* Left column */}
+        <section className="col-span-2 flex w-full flex-col gap-0.5">
+          <div className="flex flex-col items-start -space-y-0.5">
+            <h2 className="text-[22px] font-medium leading-[26px] tracking-normal text-[#222222]">
+              Entire rental unit in {property.location?.city}
+            </h2>
 
-        <div className="flex flex-col space-y-7">
-          <div className="flex items-center justify-center rounded-xl bg-white p-4 shadow-[0_0_16px_rgba(0,0,0,0.08)]">
-            <span className="text-[14px] font-medium leading-[18px] tracking-medium text-[#222222]">
-              Your price is below the 60-day average
+            <span className="text-[16px] font-normal leading-[20px] tracking-normal text-[#222222]">
+              {property.guestCapacity} guests{" "}
+              {property.bedrooms} bedrooms{" "}
+              {property.bedrooms} beds{" "}
+              {property.bathrooms} baths
             </span>
           </div>
 
-          <Card
-            id="reservation-form"
-            className="bg-white p-4 shadow-[0_0_16px_rgba(0,0,0,0.08)]"
-          >
-            <CardHeader
-              aria-labelledby="reservation-form"
-              className="flex items-center gap-2"
-            >
-              <CardTitle className="text-[22px] font-medium leading-[26px] tracking-tight text-[#222222]">
-                {property.pricePerNight} ETB
-              </CardTitle>
+          <div className="my-6 border-t border-border" />
 
-              <CardDescription className="text-[16px] font-normal leading-[20px] text-[#6c6c6c]">
-                for 1 night
-              </CardDescription>
-            </CardHeader>
+          {hasValidCoordinates && property.location && (
+            <LocationHighlights
+              coordinates={{
+                latitude: property.location.latitude,
+                longitude: property.location.longitude,
+              }}
+              neighborhood={property.location.neighborhood ?? undefined}
+              city={property.location.city}
+            />
+          )}
+          <BookingInfo
+            fullName={property.host?.fullName ?? hostProfile?.fullName}
+            userId={property.host?.id ?? hostProfile?.uid ?? property.hostId}
+          />
+        </section>
 
-            <CardContent className="w-full p-0">
-              <CardFooter>
-                <Button
-                  type="button"
-                  className="h-12 w-full cursor-pointer rounded-full bg-[#519A4E] text-[16px] font-medium leading-[20px] text-white"
-                >
-                  Reserve
-                </Button>
-              </CardFooter>
-            </CardContent>
-          </Card>
-        </div>
-      </section>
+        {/* Right column */}
+        <section className="flex flex-col gap-5">
+          <div className="flex items-center justify-center rounded-xl bg-white p-4 shadow-[0_0_16px_rgba(0,0,0,0.08)]">
+            <h3 className="text-[16px] font-medium leading-[18px] text-[#222222]">
+              Add night with special offer
+            </h3>
+          </div>
 
-      {/* Property price and amenities */}
-      <section className="mt-6 hidden space-y-4 sm:block">
-        <p className="text-lg font-semibold">
-          {currencyFormatter.format(property.pricePerNight)} per night
-        </p>
+          <BookingCard
+            pricePerNight={property.pricePerNight}
+            guestCapacity={property.guestCapacity}
+          />
+        </section>
+      </div>
 
-        <p>
-          {property.guestCapacity} guests · {property.bedrooms} bedrooms ·{" "}
-          {property.beds} beds · {property.bathrooms} bathrooms
-        </p>
+      {/* Host and reservation information */}
+      <section className="mt-8 space-y-8 border-t border-border pt-6">
+        <section className="space-y-2 sm:hidden">
+          <BookingInfo
+            fullName={property.host?.fullName ?? hostProfile?.fullName}
+            userId={property.host?.id ?? hostProfile?.uid ?? property.hostId}
+            description={
+              hostProfile
+                ? `Joined Lokestays ${hostProfile.joinedAt
+                  .toDate()
+                  .toLocaleDateString("en", {
+                    month: "long",
+                    day: "numeric",
+                    year: "numeric",
+                  })}`
+                : "Host profile details are not available yet."
+            }
+          />
+        </section>
 
-        {property.amenities.length > 0 && (
-          <div>
-            <h2 className="font-semibold">Amenities</h2>
+        <ReservationPanel
+          propertyId={property.id}
+          hostId={property.hostId}
+          guestCapacity={property.guestCapacity}
+          pricePerNight={property.pricePerNight}
+          paymentProvider={property.paymentProvider}
+          paymentAccount={property.paymentAccount}
+        />
 
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {property.amenities.map((amenity) => (
+        {/* Amenity highlights */}
+        {amenityHighlights.length > 0 && (
+          <div className="space-y-5">
+            {amenityHighlights.map((highlight) => (
+              <article key={highlight.name}>
+                <h2 className="text-base font-medium text-[#222222]">
+                  {highlight.name}
+                </h2>
+
+                <p className="mt-1 text-sm text-[#6c6c6c]">
+                  {highlight.description}
+                </p>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {/* Property amenities */}
+        {propertyAmenities.length > 0 && (
+          <div className="w-full flex flex-col gap-2 px-4 lg:px-0">
+            <h2 className="text-[22px] leading-[26px] font-medium text-[#222222]">
+              What this place offers
+            </h2>
+
+            <ul className="flex flex-wrap gap-2">
+              {propertyAmenities.map((amenity) => (
                 <li
                   key={amenity}
-                  className="rounded-full bg-muted px-3 py-1 text-sm"
+                  className="rounded-full text-[#6c6c6c] bg-muted px-4 py-1.5 text-[12px] leading-[16px]"
                 >
-                  {amenity}
+                  {formatAmenityName(amenity)}
                 </li>
               ))}
             </ul>
           </div>
         )}
-      </section>
-
-      {/* Location highlights: shared by mobile and desktop */}
-    
+     </section>
     </main>
   );
 }

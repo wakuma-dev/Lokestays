@@ -36,6 +36,8 @@ export interface Properties {
   }[];
   pricePerNight: number;
   currency: "ETB";
+  paymentProvider?: "telebirr" | "mpesa" | "cbe" | "awash" | "dashen" | "abyssinia" | null;
+  paymentAccount?: string | null;
   currentStep: string;
   status: PropertiesStatus;
   submittedAt: Timestamp | null;

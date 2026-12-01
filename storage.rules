@@ -1,0 +1,34 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function property(propertyId) {
+      return firestore.get(
+        /databases/(default)/documents/propertyDrafts/$(propertyId)
+      );
+    }
+
+    match /payment-proofs/{propertyId}/{guestId}/{fileName} {
+      allow create: if isAuthenticated()
+        && request.auth.uid == guestId
+        && fileName.matches('^[A-Za-z0-9-]+\\.(jpeg|png|webp)$')
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)')
+        && property(propertyId).data.status == 'approved'
+        && property(propertyId).data.hostId is string;
+
+      allow get: if isAuthenticated()
+        && (
+          request.auth.uid == guestId
+          || property(propertyId).data.hostId == request.auth.uid
+        );
+
+      allow list, update, delete: if false;
+    }
+  }
+}

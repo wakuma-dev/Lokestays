@@ -637,6 +637,29 @@ service cloud.firestore {
     // USERS COLLECTION
     // =========================================
 
+    match /publicHostProfiles/{userId} {
+      allow get: if true;
+      allow list: if false;
+
+      allow create, update: if isOwner(userId)
+        && request.resource.data.keys().hasOnly([
+          'uid',
+          'fullName',
+          'joinedAt'
+        ])
+        && request.resource.data.uid == userId
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 1
+        && request.resource.data.fullName.size() <= 100
+        && request.resource.data.joinedAt is timestamp
+        && (
+          request.method == 'create'
+          || request.resource.data.joinedAt == resource.data.joinedAt
+        );
+
+      allow delete: if false;
+    }
+
     match /users/{userId} {
 
       allow get: if isOwner(userId) || isAdmin();
@@ -732,6 +755,98 @@ service cloud.firestore {
           isHost()
           && resource.data.status == 'draft'
         );
+    }
+
+    match /reservationRequests/{requestId} {
+        allow create: if isAuthenticated()
+          && request.resource.data.keys().hasOnly([
+            'requestId',
+            'propertyId',
+            'hostId',
+            'guestId',
+            'checkIn',
+            'checkOut',
+            'nights',
+            'guestCount',
+            'totalAmount',
+            'currency',
+            'paymentProvider',
+            'paymentAccount',
+            'paymentProofPath',
+            'status',
+            'createdAt',
+            'updatedAt'
+          ])
+          && request.resource.data.requestId == requestId
+          && request.resource.data.guestId == request.auth.uid
+          && request.resource.data.propertyId is string
+          && request.resource.data.hostId is string
+          && request.resource.data.checkIn is string
+          && request.resource.data.checkOut is string
+          && request.resource.data.checkIn.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.checkOut.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.checkIn < request.resource.data.checkOut
+          && request.resource.data.nights is int
+          && request.resource.data.nights >= 1
+          && request.resource.data.guestCount is int
+          && request.resource.data.guestCount >= 1
+          && request.resource.data.totalAmount is int
+          && request.resource.data.currency == 'ETB'
+          && request.resource.data.paymentProvider in [
+            'telebirr',
+            'mpesa',
+            'cbe',
+            'awash',
+            'dashen',
+            'abyssinia'
+          ]
+          && request.resource.data.paymentAccount is string
+          && request.resource.data.paymentAccount.size() >= 1
+          && request.resource.data.paymentProofPath is string
+          && request.resource.data.paymentProofPath.matches(
+            '^payment-proofs/' + request.resource.data.propertyId
+              + '/' + request.auth.uid + '/' + requestId + '\\.(jpeg|png|webp)$'
+          )
+          && request.resource.data.status == 'payment_submitted'
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time
+          && get(
+            /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
+          ).data.status == 'approved'
+          && get(
+            /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
+          ).data.hostId == request.resource.data.hostId
+          && get(
+            /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
+          ).data.guestCapacity >= request.resource.data.guestCount
+          && get(
+            /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
+          ).data.pricePerNight * request.resource.data.nights
+            == request.resource.data.totalAmount
+          && get(
+            /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
+          ).data.paymentProvider == request.resource.data.paymentProvider
+          && get(
+            /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
+          ).data.paymentAccount == request.resource.data.paymentAccount;
+
+        allow get, list: if isAuthenticated()
+          && (
+            resource.data.guestId == request.auth.uid
+            || resource.data.hostId == request.auth.uid
+            || isAdmin()
+          );
+
+        allow update: if isAuthenticated()
+          && resource.data.hostId == request.auth.uid
+          && resource.data.status == 'payment_submitted'
+          && request.resource.data.diff(resource.data)
+            .affectedKeys()
+            .hasOnly(['status', 'updatedAt'])
+          && request.resource.data.status in ['confirmed', 'declined']
+          && request.resource.data.updatedAt == request.time;
+
+        allow delete: if false;
     }
 
 

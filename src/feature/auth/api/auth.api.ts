@@ -88,12 +88,21 @@ const syncUserProfile = async (
     }
 
     const userRef = doc(db, "users", user.uid);
+    const publicHostProfileRef = doc(
+        db,
+        "publicHostProfiles",
+        user.uid,
+    );
 
     await runTransaction(db, async (transaction) => {
 
-        const snapshot = await transaction.get(userRef);
+        const [snapshot, publicHostProfileSnapshot] = await Promise.all([
+            transaction.get(userRef),
+            transaction.get(publicHostProfileRef),
+        ]);
 
         const existingProfile = snapshot.data();
+        const existingPublicProfile = publicHostProfileSnapshot.data();
 
         const parsedStatus = userStatusSchema.safeParse(
             existingProfile?.status ?? "active"
@@ -162,6 +171,21 @@ const syncUserProfile = async (
                 merge: true,
             },
         );
+
+        if (fullName) {
+            transaction.set(
+                publicHostProfileRef,
+                {
+                    uid: user.uid,
+                    fullName,
+                    joinedAt:
+                        existingPublicProfile?.joinedAt ??
+                        existingProfile?.createdAt ??
+                        serverTimestamp(),
+                },
+                { merge: true },
+            );
+        }
     });
 };
 

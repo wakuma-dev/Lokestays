@@ -27,6 +27,14 @@ const propertyLocationSchema = z.object({
   city: z.string().min(2, "City is required"),
   neighborhood: z.string().nullable().optional()
 });
+export const PAYMENT_PROVIDERS = [
+  "telebirr",
+  "mpesa",
+  "cbe",
+  "awash",
+  "dashen",
+  "abyssinia",
+] as const;
 export const propertiesSchema = z.object({
   id: z.string().min(1, "Property ID is required"),
   hostId: z.string().min(1, "Host ID is required"),
@@ -42,6 +50,8 @@ export const propertiesSchema = z.object({
   photos: z.array(propertyPhotoSchema).max(50, "Maximum 50 photos allowed per property"),
   pricePerNight: z.number().int().nonnegative("Price per night cannot be negative"),
   currency: z.literal("ETB"),
+  paymentProvider: z.enum(PAYMENT_PROVIDERS).nullable().optional(),
+  paymentAccount: z.string().nullable().optional(),
   currentStep: z.string(),
   status: z.enum([
     "draft",
@@ -53,4 +63,15 @@ export const propertiesSchema = z.object({
   createdAt: firestoreTimestampSchema,
   updatedAt: firestoreTimestampSchema,
 });
+export const propertyHostSchema = z.object({
+  id: z.string().min(1, "Host ID is required"),
+  fullName: z.string().trim().min(1, "Full name is required")
+});
+export const propertiesWithHostSchema = propertiesSchema.extend({
+  host: propertyHostSchema.nullable(),
+});
+export type PropertyHost = z.infer<typeof propertyHostSchema>;
+export type PropertiesWithHost = z.infer<
+  typeof propertiesWithHostSchema
+>;
 export type Properties = z.infer<typeof propertiesSchema>
