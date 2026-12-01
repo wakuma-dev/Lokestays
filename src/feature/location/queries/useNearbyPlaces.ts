@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchNearbyPlaces, LocationApiError } from "../api/nearby-places.api";
+import { fetchNearbyPlaces} from "../api/nearby-places.api";
 import type { Coordinates } from "../types/location.types";
 
 interface UseNearbyPlacesOptions {

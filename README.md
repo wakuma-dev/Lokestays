@@ -2,6 +2,23 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
+## Nearby places
+
+The nearby places feature uses a Cloudflare Worker as its API. For local
+development, set `VITE_LOCATION_API_URL=http://127.0.0.1:8787/` in
+`.env.development`, then run these commands in separate terminals:
+
+```sh
+npm run dev:location
+npm run dev
+```
+
+For production, deploy the Worker with `npx wrangler deploy --config wrangler.toml`,
+then set `VITE_LOCATION_API_URL` to the full HTTPS URL printed by Wrangler
+(for example, `https://<worker>.<account>.workers.dev/`) in the production
+build environment. The Worker allows the local Vite origin and
+`https://wakuma-dev.github.io`.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

@@ -26,6 +26,7 @@ export default function LocationHighlights({
     data,
     isPending,
     isError,
+    error,
     refetch,
     isFetching,
   } = useNearbyPlaces({
@@ -53,6 +54,12 @@ export default function LocationHighlights({
           We couldn't load nearby places.
         </p>
 
+        <p role="status" className="text-sm text-muted-foreground">
+          {error instanceof Error
+            ? error.message
+            : "The location service is unavailable."}
+        </p>
+
         <button
           type="button"
           onClick={() => void refetch()}
@@ -65,34 +72,32 @@ export default function LocationHighlights({
     );
   }
 
-  const places = data?.places ?? [];
+  const places = data?.places.slice(0, 5) ?? [];
 
   return (
-    <section className="mt-8 space-y-5">
-      <div>
-        <h2 className="text-xl font-semibold">What's nearby</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
+    <section className="space-y-3">
+      <div className="flex flex-col space-y-1.5">
+        <h2 className="text-[16px] leading-[20px] tracking-tight text-[#222222] font-medium">What's nearby</h2>
+        <p className="text-[14px] leading-[16px] text-[#6c6c6c] tracking-normal font-normal">
           Places and attractions around this property.
         </p>
       </div>
 
       {places.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-[14px] leading-[16px] font-normal tracking-normal text-[#6c6c6c]">
           No nearby places were found within 2 km.
         </p>
       ) : (
-        <div className="space-y-5">
+        <div className="space-y-3">
           {places.map((place) => (
             <article
               key={place.id}
-              className="flex items-center justify-between gap-4"
-            >
+              className="flex items-center justify-between gap-4">
               <div className="min-w-0">
-                <h3 className="truncate text-sm font-medium">
+                <h3 className="truncate text-[14px] leading-[16px] text-[#222222] font-medium">
                   {place.name}
                 </h3>
-
-                <p className="mt-1 text-xs text-muted-foreground">
+              <p className="text-[14px] leading-[16px] font-normal tracking-normal text-[#6c6c6c]">
                   {CATEGORY_LABELS[place.category] ?? place.category}
                 </p>
               </div>

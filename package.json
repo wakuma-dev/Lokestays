@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:location": "wrangler dev --config wrangler.toml",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",

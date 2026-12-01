@@ -71,10 +71,12 @@ export default function PropertyDetails() {
               type="button"
               onClick={() => void refetch()}
               disabled={isFetching}
+              aria-label="Try loading this property again"
             >
               <RefreshCw
                 className={`size-4 ${isFetching ? "animate-spin" : ""}`}
               />
+              <span>Try again</span>
             </Button>
           </div>
         </section>
@@ -350,6 +352,14 @@ export default function PropertyDetails() {
             {property.guestCapacity} guests · {property.bedrooms} bedrooms ·{" "}
             {property.beds} beds · {property.bathrooms} bathrooms
           </p>
+          {hasValidCoordinates && property.location && (
+        <LocationHighlights
+          coordinates={{
+            latitude: property.location.latitude,
+            longitude: property.location.longitude,
+          }}
+        />
+      )}
         </div>
 
         <div className="flex flex-col space-y-7">
@@ -420,14 +430,7 @@ export default function PropertyDetails() {
       </section>
 
       {/* Location highlights: shared by mobile and desktop */}
-      {hasValidCoordinates && property.location && (
-        <LocationHighlights
-          coordinates={{
-            latitude: property.location.latitude,
-            longitude: property.location.longitude,
-          }}
-        />
-      )}
+    
     </main>
   );
 }
