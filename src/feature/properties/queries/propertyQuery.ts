@@ -1,86 +1,191 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { getProperties, getPropertyById, type GetPropertiesResponse} from "../api/properties.api";
-import type { QueryDocumentSnapshot, DocumentData } from "firebase/firestore";
+import {
+  useInfiniteQuery,
+  useQuery,
+  type InfiniteData,
+} from "@tanstack/react-query";
+
+import {
+  getProperties,
+  getPropertyById,
+  type GetPropertiesResponse,
+} from "../api/properties.api";
+
+import type {
+  QueryDocumentSnapshot,
+  DocumentData,
+} from "firebase/firestore";
+
+// ============================================
+// QUERY CONFIGURATION
+// ============================================
+
 const PROPERTIES_QUERY_KEY = ["propertyDrafts"] as const;
-const PAGE_SIZE = 12;
+
+const DEFAULT_PAGE_SIZE = 12;
+
 const PROPERTY_LOAD_TIMEOUT_MS = 20_000;
+
+const QUERY_STALE_TIME_MS = 1000 * 60 * 5;
+
+const QUERY_GC_TIME_MS = 1000 * 60 * 10;
+
+// ============================================
+// ERROR HANDLING
+// ============================================
 
 class PropertyLoadTimeoutError extends Error {
   constructor() {
     super(
-      "Could not reach Firestore while loading this property. Check your connection and Firebase setup, then try again.",
+      "Could not reach Firestore while loading this property. Check your connection and try again.",
     );
+
     this.name = "PropertyLoadTimeoutError";
   }
 }
 
+function getFirebaseErrorCode(error: unknown): string | null {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    typeof error.code === "string"
+  ) {
+    return error.code;
+  }
+
+  return null;
+}
+
+function shouldRetryQuery(
+  failureCount: number,
+  error: Error,
+): boolean {
+  if (failureCount >= 2) {
+    return false;
+  }
+
+  if (error instanceof PropertyLoadTimeoutError) {
+    return false;
+  }
+
+  const errorCode = getFirebaseErrorCode(error);
+
+  // Permanent authorization and validation failures.
+  if (
+    errorCode === "permission-denied" ||
+    errorCode === "unauthenticated" ||
+    errorCode === "not-found" ||
+    errorCode === "invalid-argument"
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
+// ============================================
+// PROPERTY FETCH WITH TIMEOUT
+// ============================================
+
 function getPropertyWithTimeout(
   propertyId: string,
 ): Promise<Awaited<ReturnType<typeof getPropertyById>>> {
-  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
 
-  const timeout = new Promise<never>((_, reject) => {
-    timeoutId = setTimeout(
-      () => reject(new PropertyLoadTimeoutError()),
-      PROPERTY_LOAD_TIMEOUT_MS,
-    );
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timeoutId = setTimeout(() => {
+      reject(new PropertyLoadTimeoutError());
+    }, PROPERTY_LOAD_TIMEOUT_MS);
   });
 
   return Promise.race([
     getPropertyById(propertyId),
-    timeout,
+    timeoutPromise,
   ]).finally(() => {
-    if (timeoutId !== null) {
+    if (timeoutId !== undefined) {
       clearTimeout(timeoutId);
     }
   });
 }
 
+// ============================================
+// PROPERTY DETAILS QUERY
+// ============================================
+
 interface UsePropertyQueryParams {
   propertyId: string;
 }
-export function usePropertyQuery({propertyId}: UsePropertyQueryParams){
-    const normalizedId = propertyId.trim();
-    return useQuery({
-      queryKey: ["propertyDrafts", "details", normalizedId],
-      queryFn: () => getPropertyWithTimeout(normalizedId),
-      staleTime: 1000 * 60 * 5,
-      gcTime: 1000 * 60 * 10,
-      refetchOnWindowFocus: false,
-      retry: (failureCount, error) =>
-        !(error instanceof PropertyLoadTimeoutError) &&
-        failureCount < 2,
-    })
+
+export function usePropertyQuery({
+  propertyId,
+}: UsePropertyQueryParams) {
+  const normalizedId = propertyId.trim();
+
+  return useQuery({
+    queryKey: [
+      ...PROPERTIES_QUERY_KEY,
+      "details",
+      normalizedId,
+    ],
+
+    queryFn: () => getPropertyWithTimeout(normalizedId),
+
+    enabled: normalizedId.length > 0,
+
+    staleTime: QUERY_STALE_TIME_MS,
+
+    gcTime: QUERY_GC_TIME_MS,
+
+    refetchOnWindowFocus: false,
+
+    retry: shouldRetryQuery,
+  });
 }
-export function usePropertiesQuery() {
+
+// ============================================
+// INFINITE PROPERTIES QUERY
+// ============================================
+
+type PropertyCursor = QueryDocumentSnapshot<DocumentData> | null;
+
+interface PropertiesPageParams {
+  pageParam: PropertyCursor;
+}
+
+export function usePropertiesQuery(
+  pageSize: number = DEFAULT_PAGE_SIZE,
+) {
   return useInfiniteQuery<
     GetPropertiesResponse,
     Error,
-    {
-      pages: GetPropertiesResponse[];
-      pageParams: (QueryDocumentSnapshot<DocumentData> | null)[];
-    },
+    InfiniteData<GetPropertiesResponse, PropertyCursor>,
     typeof PROPERTIES_QUERY_KEY,
-    QueryDocumentSnapshot<DocumentData> | null
+    PropertyCursor
   >({
     queryKey: PROPERTIES_QUERY_KEY,
 
-    queryFn: ({ pageParam }) =>
+    queryFn: ({ pageParam }: PropertiesPageParams) =>
       getProperties({
         cursor: pageParam,
-        pageSize: PAGE_SIZE,
+        pageSize,
       }),
 
     initialPageParam: null,
 
-    getNextPageParam: (lastPage) =>
-      lastPage.hasMore
-        ? lastPage.lastDocument
-        : undefined,
+    getNextPageParam: (lastPage) => {
+      if (!lastPage.hasMore) {
+        return undefined;
+      }
 
-    staleTime: 1000 * 60 * 5,
-    gcTime: 1000 * 60 * 10,
+      return lastPage.lastDocument;
+    },
+
+    staleTime: QUERY_STALE_TIME_MS,
+
+    gcTime: QUERY_GC_TIME_MS,
+
     refetchOnWindowFocus: false,
-    retry: 2,
+
+    retry: shouldRetryQuery,
   });
 }

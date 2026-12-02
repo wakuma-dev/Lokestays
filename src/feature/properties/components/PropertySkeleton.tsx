@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton"
 export default function PropertySkeleton(){
     return(
-        <div className="space-y-3">
+        <div className="space-y-3 px-4 sm:px-6 md:px-8">
             <div className="flex flex-col gap-2">
                 <div className="w-full flex justify-between">
                 <div className="w-full flex items-center md:justify-start justify-between gap-2.5">

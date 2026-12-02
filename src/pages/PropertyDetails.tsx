@@ -9,13 +9,12 @@ import {
   AlertCircle,
   RefreshCw,
 } from "lucide-react";
-
 import { usePropertyQuery } from "@/feature/properties";
 import ReservationPanel from "@/feature/properties/components/ReservationPanel";
 import LocationHighlights from "@/feature/properties/components/LocationHighlights";
 import { getPublicHostProfile } from "@/feature/profile/api/profile.api";
 import BookingCard from "@/feature/properties/components/booking/BookingCard";
-import BookingInfo from "@/feature/properties/components/booking/Bookinginfo"
+import BookingInfo from "@/feature/properties/components/booking/BookingInfo";
 import { Button } from "@/components/ui/button";
 import ProfileDetailsSkeleton from "./ProfileDetailsSkeleton";
 

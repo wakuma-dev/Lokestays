@@ -44,7 +44,7 @@ export default function DesktopSearchBar({
   const guestCount = guests.adults + guests.children;
 
   return (
-    <div className="relative mx-auto hidden w-full max-w-2xl md:block">
+    <div className="relative mx-auto hidden w-full max-w-2xl sm:block">
       <div className="flex items-center rounded-full border border-gray-200 bg-white p-2 shadow-sm">
         <button
           type="button"

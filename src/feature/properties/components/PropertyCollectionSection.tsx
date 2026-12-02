@@ -1,7 +1,9 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type React from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 
+import { AspectRatio } from "@/components/ui/aspect-ratio";
 import type { Properties } from "../schema/propertiesSchema";
 import PropertyCard from "./PropertyCard";
 import PropertyHeader from "./PropertyHeader";
@@ -29,6 +31,14 @@ export default function PropertyCollectionSection({
   onSelectProperty,
 }: PropertyCollectionSectionProps) {
   const carouselRef = useRef<HTMLDivElement>(null);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const showAllPhotoUrls = properties.slice(0, 3).flatMap((property) => {
+    const coverPhoto = [...property.photos].sort(
+      (first, second) => first.position - second.position,
+    )[0];
+
+    return coverPhoto ? [coverPhoto.url] : [];
+  });
 
   const dragStateRef = useRef<DragState>({
     isDragging: false,
@@ -119,7 +129,7 @@ export default function PropertyCollectionSection({
   if (properties.length === 0) return null;
 
   return (
-    <section className="space-y-2">
+    <section className="space-y-3">
       {/* Collection heading and navigation controls */}
       <div className="flex items-center justify-between">
         <PropertyHeader
@@ -128,7 +138,7 @@ export default function PropertyCollectionSection({
           neighborhood={neighborhood ?? undefined}
         />
 
-        <div className="hidden shrink-0 items-center gap-2 lg:flex">
+        <div className="hidden shrink-0 items-center gap-2 sm:flex">
           <Button
             type="button"
             variant="outline"
@@ -156,22 +166,29 @@ export default function PropertyCollectionSection({
       {/* Property carousel */}
       <div
         ref={carouselRef}
+        onScroll={(event) => setIsScrolled(event.currentTarget.scrollLeft > 0)}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onClickCapture={handleClickCapture}
-        className="w-full snap-x snap-mandatory overflow-x-auto -mx-4 scroll-smooth md:mx-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="w-full min-w-0 snap-x snap-mandatory overflow-x-auto overflow-y-hidden scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        <div className="flex gap-3 pl-4 pb-3 md:px-0">
+        <div className="flex w-full gap-3 pb-3">
+          <div
+            aria-hidden="true"
+            className={`-mr-3 shrink-0 ${
+              isScrolled ? "w-0" : "w-4 sm:w-0"
+            }`}
+          />
           {properties.map((property) => (
             <div
               key={property.id}
               className="
-                min-w-0 shrink-0 snap-start
-                w-[calc((100%-12px)/2)]
-                sm:w-[calc((100%-36px)/4)]
-                lg:w-[calc((100%-72px)/7)]
+                min-w-0 grow-0 shrink-0 snap-start
+                basis-[calc(45.4545%_-_10.9091px)]
+                sm:basis-[calc(25%_-_9px)]
+                lg:basis-[calc(14.2857%_-_10.2857px)]
               "
             >
               <PropertyCard
@@ -180,6 +197,62 @@ export default function PropertyCollectionSection({
               />
             </div>
           ))}
+
+          <div
+            className="
+              min-w-0 grow-0 shrink-0 snap-start
+              basis-[calc(45.4545%_-_10.9091px)]
+              sm:basis-[calc(25%_-_9px)]
+              lg:basis-[calc(14.2857%_-_10.2857px)]
+            "
+          >
+            <Link
+              to="/properties/properties"
+              search={{
+                city,
+                neighborhood: neighborhood ?? undefined,
+              }}
+              aria-label={`Show all properties in ${city}`}
+              className="block w-full"
+            >
+              <AspectRatio
+                ratio={1}
+                className="relative w-full overflow-hidden rounded-xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md"
+              >
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
+                  {showAllPhotoUrls.length > 0 ? (
+                    <div className="relative h-28 w-36" aria-hidden="true">
+                      {showAllPhotoUrls.map((photoUrl, index) => (
+                        <div
+                          key={`${photoUrl}-${index}`}
+                          className={`absolute h-[68px] w-[92px] overflow-hidden rounded-lg border-4 border-white shadow-md ${
+                            index === 0
+                              ? "left-2 top-7 -rotate-12"
+                              : index === 1
+                                ? "left-7 top-2 rotate-[-4deg]"
+                                : "left-12 top-7 rotate-12"
+                          }`}
+                        >
+                          <img
+                            src={photoUrl}
+                            alt=""
+                            className="relative z-[1] h-full w-full object-cover"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="flex size-10 items-center justify-center rounded-full bg-muted">
+                      <ArrowRight className="size-5" />
+                    </span>
+                  )}
+                  <span className="text-[14px] font-semibold text-[#222222]">
+                    See all
+                  </span>
+                </div>
+              </AspectRatio>
+            </Link>
+          </div>
         </div>
       </div>
     </section>

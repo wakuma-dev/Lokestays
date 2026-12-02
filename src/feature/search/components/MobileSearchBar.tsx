@@ -157,7 +157,7 @@ export default function MobileSearchBar({
           setActiveTab("where");
           setIsOpen(true);
         }}
-        className="md:hidden flex items-center justify-center w-full bg-white rounded-full p-4"
+        className="sm:hidden flex items-center justify-center w-full bg-white rounded-full p-4"
       >
         <Search size={14} />
 
