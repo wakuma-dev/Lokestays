@@ -14,7 +14,6 @@ export default function PropertyHeader({
   neighborhood,
 }: PropertyHeaderParams) {
   const navigate = useNavigate();
-
   const handleShowAll = () => {
     navigate({
       to: "/properties/properties",
@@ -27,7 +26,8 @@ export default function PropertyHeader({
 
   return (
     <div className="flex w-full min-w-0 items-center justify-between gap-2 px-4 sm:justify-start sm:px-0">
-      <h2 className="min-w-0 truncate text-lg leading-6 font-semibold tracking-tight text-[#222222] sm:text-xl">
+      <h2 className="min-w-0 truncate text-[16px] leading-[20px] sm:text-[18px] sm:leading-[24px]
+       font-semibold tracking-tight text-[#222222]">
         {title}
       </h2>
       <Button

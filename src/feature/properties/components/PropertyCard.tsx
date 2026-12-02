@@ -85,7 +85,7 @@ export default function PropertyCard({
         >
           <AspectRatio
             ratio={1}
-            className="w-full overflow-hidden rounded-xl bg-muted"
+            className="w-full overflow-hidden rounded-2xl bg-muted"
           >
             {coverPhoto ? (
               <img
@@ -140,14 +140,11 @@ export default function PropertyCard({
         onClick={() => onSelect?.(property.id)}
         className="mt-2 flex min-w-0 flex-col gap-0.5"
       >
-        <p className="truncate text-[14px] leading-[20px] font-semibold text-[#222222]">
-          {location}
-        </p>
-        <h3 className="truncate text-[14px] leading-[20px] font-normal text-[#6c6c6c]">
-          {propertyType}
+        <h3 className="truncate text-[14px] leading-[20px] font-medium text-[#222222]">
+          {propertyType} in { property.location?.city}
         </h3>
-        <p className="text-[14px] leading-[20px] text-[#222222]">
-          <span className="font-semibold tracking-tight">
+        <p className="text-[12px] leading-[16px] text-[#6c6c6c] font-normal">
+          <span className="racking-tighter">
             {currencyFormatter.format(property.pricePerNight)}
           </span>{" "}
           <span className="tracking-normal">per night</span>

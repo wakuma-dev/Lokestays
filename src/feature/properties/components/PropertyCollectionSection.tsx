@@ -172,7 +172,9 @@ export default function PropertyCollectionSection({
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
         onClickCapture={handleClickCapture}
-        className="w-full min-w-0 snap-x snap-mandatory overflow-x-auto overflow-y-hidden scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className={`w-full min-w-0 snap-x snap-mandatory overflow-x-auto overflow-y-hidden scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          isScrolled ? "scroll-pl-0" : "scroll-pl-4 sm:scroll-pl-0"
+        }`}
       >
         <div className="flex w-full gap-3 pb-3">
           <div
