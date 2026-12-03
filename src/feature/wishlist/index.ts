@@ -21,4 +21,5 @@ export { useAddWishlistMutation,
          useRemoveWishlistMutation
 } from "./mutations/wishlistMutations";
 export { useWishlistStore } from "./store/wishlistStore";
-export { default as WishlistButton} from "./components/WishlistButton.tsx"
+export { default as WishlistButton} from "./components/WishlistButton.tsx";
+export { default as WishlistSkeleton } from "./components/WishlistSkeleton.tsx"

@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "@tanstack/react-router";
 import { useToast } from "@/components/ui/toast";
 import { Heart } from "lucide-react";
+import { cn } from "cn";
 import {
     useAddWishlistMutation,
     useRemoveWishlistMutation,
@@ -11,9 +12,10 @@ import { useAuthStore } from "@/feature/auth";
 
 interface WishlistProps {
     propertyId: string;
+    className?: string;
 }
 
-export default function WishlistButton({ propertyId }: WishlistProps){
+export default function WishlistButton({ propertyId, className }: WishlistProps){
     const user = useAuthStore((state) => state.user);
     const navigate = useNavigate();
     const { data: wishlists = [] } = useWishlistQuery(user?.uid ?? "");
@@ -63,7 +65,10 @@ export default function WishlistButton({ propertyId }: WishlistProps){
             disabled={addMutation.isPending || removeMutation.isPending}
             aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
             aria-pressed={isWishlisted}
-            className="cursor-pointer border-0 bg-transparent p-0 hover:bg-transparent">
+            className={cn(
+                "cursor-pointer border-0 bg-transparent p-0 hover:bg-transparent",
+                className,
+            )}>
         <Heart
             strokeWidth={1.5}
             className={`size-7 transition-all duration-200 ease-out ${

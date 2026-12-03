@@ -17,6 +17,7 @@ import BookingCard from "@/feature/properties/components/booking/BookingCard";
 import BookingInfo from "@/feature/properties/components/booking/BookingInfo";
 import { Button } from "@/components/ui/button";
 import ProfileDetailsSkeleton from "./ProfileDetailsSkeleton";
+import { WishlistButton } from "@/feature/wishlist";
 
 function formatAmenityName(amenity: string): string {
   return amenity
@@ -242,10 +243,17 @@ export default function PropertyDetails() {
         <meta name="description" content="" />
       </Helmet>
 
-      <div className="hidden sm:block">
+      <div className="hidden sm:flex items-center justify-between w-full">
         <h1 className="text-[26px] font-medium leading-[30px] tracking-tight text-[#222222]">
           {title}
         </h1>
+        <div className="flex items-center justify-center text-center rounded-xl p-0 transition-colors hover:bg-[#ebebeb]">
+          <WishlistButton
+            propertyId={property.id}
+            className="text-[#222222] bg-white hover:text-red-500"
+          />
+         
+        </div>
       </div>
 
       {/* Mobile photo gallery */}
@@ -297,28 +305,13 @@ export default function PropertyDetails() {
               >
                 <Share2 className="size-5" />
               </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setIsFavorite((previous) => !previous)
-                }
-                aria-label={
-                  isFavorite
-                    ? "Remove from favorites"
-                    : "Add to favorites"
-                }
-                aria-pressed={isFavorite}
-                className="flex size-12 items-center justify-center rounded-full bg-white/75 backdrop-blur-md"
-              >
-                <Heart
-                  className={`size-5 ${
-                    isFavorite
-                      ? "fill-red-500 text-red-500"
-                      : "text-[#222222]"
-                  }`}
-                />
-              </button>
+             <div className="flex items-center justify-center gap-1 rounded-xl px-3 py-2 transition-colors hover:bg-[#ebebeb]">
+               <WishlistButton
+                 propertyId={property.id}
+                  className="text-[#222222] hover:text-red-500"
+                  />
+                 </div>
+          
             </div>
           </div>
 
