@@ -1,16 +1,11 @@
 import type { Properties } from "../schema/propertiesSchema";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { Badge } from "@/components/ui/badge";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useAuthStore } from "@/feature/auth";
-import { Heart } from "lucide-react";
-import { Button } from "@/components/ui/button";
-
+import { Link } from "@tanstack/react-router";
+import { WishlistButton } from "@/feature/wishlist";
 interface PropertyCardProps {
   property: Properties;
   onSelect?: (propertyId: string) => void;
-  isFavorite?: boolean;
-  onFavoriteToggle?: (propertyId: string) => void;
 }
 
 const currencyFormatter = new Intl.NumberFormat("en-ET", {
@@ -22,12 +17,7 @@ const currencyFormatter = new Intl.NumberFormat("en-ET", {
 export default function PropertyCard({
   property,
   onSelect,
-  isFavorite = false,
-  onFavoriteToggle,
 }: PropertyCardProps) {
-  const navigate = useNavigate();
-  const user = useAuthStore((state) => state.user);
-  const authLoading = useAuthStore((state) => state.loading);
   const coverPhoto = [...property.photos].sort(
     (first, second) => first.position - second.position,
   )[0];
@@ -50,28 +40,6 @@ export default function PropertyCard({
   const title = city
     ? `${propertyType} in ${city}`
     : propertyType;
-
-  function handleFavoriteClick(
-    event: React.MouseEvent<HTMLButtonElement>,
-  ) {
-    event.preventDefault();
-    event.stopPropagation();
-    if (authLoading) return;
-    if (!user) {
-      const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
-      const pathname = window.location.pathname.startsWith(basePath)
-        ? window.location.pathname.slice(basePath.length) || "/"
-        : window.location.pathname;
-      const redirectPath = `${pathname}${window.location.search}${window.location.hash}`;
-      void navigate({
-        to: "/login",
-        search: { redirect: redirectPath },
-      });
-      return;
-    }
-
-    onFavoriteToggle?.(property.id);
-  }
 
   return (
     <article className="group w-full min-w-0">
@@ -109,28 +77,9 @@ export default function PropertyCard({
           >
             Approved
           </Badge>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleFavoriteClick}
-            disabled={authLoading}
-            aria-label={
-              isFavorite
-                ? "Remove from favorites"
-                : "Add to favorites"
-            }
-            aria-pressed={isFavorite}
-            className="cursor-pointer border-0 bg-transparent p-0 hover:bg-transparent"
-          >
-            <Heart
-              strokeWidth={1}
-              className={`size-7 cursor-pointer ${
-                isFavorite
-                  ? "fill-[#ff385c] text-[#ff385c]"
-                  : "fill-black/35 text-white"
-              }`}
-            />
-          </Button>
+          <WishlistButton
+            propertyId={property.id}
+          />
         </div>
       </div>
 

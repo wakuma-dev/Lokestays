@@ -36,9 +36,7 @@ import type {
 import { db } from "@/lib/firebase/firestore";
 
 type UserNames = Pick<RegisterDataType, "fullName">;
-
 const SELF_SERVICE_ROLES = ["guest", "host"] as const;
-
 const isSelfServiceRole = (
     role: AccountMode,
 ): boolean => {
@@ -56,19 +54,6 @@ const isAccountMode = (
     );
 };
 
-/**
- * Synchronizes Firebase Authentication user data
- * with the corresponding Firestore user profile.
- *
- * Transaction guarantees:
- * - Preserves existing fullName.
- * - Preserves existing roles.
- * - Prevents duplicate roles.
- * - Initializes createdAt only once.
- *
- * The transaction may retry automatically when concurrent
- * modifications occur.
- */
 const syncUserProfile = async (
     user: User,
     names?: UserNames,
@@ -76,13 +61,9 @@ const syncUserProfile = async (
 ): Promise<void> => {
 
     const email = user.email;
-
     if (!email) {
-        throw new Error(
-            "An email address is required to create a user profile.",
-        );
+        throw new Error("An email address is required to create a user profile.",);
     }
-
     if (!isSelfServiceRole(initialRole)) {
         throw new Error("Invalid account role.");
     }
@@ -153,21 +134,12 @@ const syncUserProfile = async (
 
         transaction.set(
             userRef,
-            {
-                ...profile,
-
-                // Preserve the original registration timestamp.
-                // Create it only for new profiles or legacy
-                // profiles that don't have createdAt.
-                ...(
-                    existingProfile?.createdAt
-                        ? {}
+            {...profile,
+            ...(existingProfile?.createdAt? {}
                         : {
                             createdAt: serverTimestamp(),
-                        }
-                ),
-            },
-            {
+                        }),
+            },{
                 merge: true,
             },
         );
@@ -189,22 +161,13 @@ const syncUserProfile = async (
     });
 };
 
-/**
- * Validates the account status after authentication.
- *
- * Suspended and deactivated accounts cannot access
- * the application.
- */
 const validateAccountStatus = async (
     user: User,
 ): Promise<void> => {
 
     const userRef = doc(db, "users", user.uid);
-
     const { getDoc } = await import("firebase/firestore");
-
     const snapshot = await getDoc(userRef);
-
     if (!snapshot.exists()) {
         throw new Error(
             "User profile does not exist.",
