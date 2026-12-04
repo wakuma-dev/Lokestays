@@ -20,6 +20,7 @@ import { Route as AuthLoginRouteImport } from './routes/_auth/login'
 import { Route as MainIndexRouteImport } from './routes/_main/index'
 import { Route as ProtectedProfileRouteImport } from './routes/_protected/profile'
 import { Route as ProtectedWishlistRouteImport } from './routes/_protected/wishlist'
+import { Route as MainDestinationsSlugRouteImport } from './routes/_main/destinations/$slug'
 import { Route as MainPropertiesPropertyIdRouteImport } from './routes/_main/properties/$propertyId'
 import { Route as MainPropertiesPropertiesRouteImport } from './routes/_main/properties/properties'
 
@@ -93,6 +94,11 @@ const ProtectedWishlistRoute = ProtectedWishlistRouteImport.update({
   path: '/wishlist',
   getParentRoute: () => ProtectedRoute,
 } as any)
+const MainDestinationsSlugRoute = MainDestinationsSlugRouteImport.update({
+  id: '/destinations/$slug',
+  path: '/destinations/$slug',
+  getParentRoute: () => MainRoute,
+} as any)
 const MainPropertiesPropertyIdRoute =
   MainPropertiesPropertyIdRouteImport.update({
     id: '/properties/$propertyId',
@@ -116,6 +122,7 @@ export interface FileRoutesByFullPath {
   '/cookie': typeof LegalCookieLazyRoute
   '/privacy': typeof LegalPrivacyLazyRoute
   '/terms': typeof LegalTermsLazyRoute
+  '/destinations/$slug': typeof MainDestinationsSlugRoute
   '/properties/$propertyId': typeof MainPropertiesPropertyIdRoute
   '/properties/properties': typeof MainPropertiesPropertiesRoute
 }
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/cookie': typeof LegalCookieLazyRoute
   '/privacy': typeof LegalPrivacyLazyRoute
   '/terms': typeof LegalTermsLazyRoute
+  '/destinations/$slug': typeof MainDestinationsSlugRoute
   '/properties/$propertyId': typeof MainPropertiesPropertyIdRoute
   '/properties/properties': typeof MainPropertiesPropertiesRoute
 }
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/_legal/privacy': typeof LegalPrivacyLazyRoute
   '/_legal/terms': typeof LegalTermsLazyRoute
   '/_main/': typeof MainIndexRoute
+  '/_main/destinations/$slug': typeof MainDestinationsSlugRoute
   '/_main/properties/$propertyId': typeof MainPropertiesPropertyIdRoute
   '/_main/properties/properties': typeof MainPropertiesPropertiesRoute
 }
@@ -162,6 +171,7 @@ export interface FileRouteTypes {
     | '/cookie'
     | '/privacy'
     | '/terms'
+    | '/destinations/$slug'
     | '/properties/$propertyId'
     | '/properties/properties'
   fileRoutesByTo: FileRoutesByTo
@@ -175,6 +185,7 @@ export interface FileRouteTypes {
     | '/cookie'
     | '/privacy'
     | '/terms'
+    | '/destinations/$slug'
     | '/properties/$propertyId'
     | '/properties/properties'
   id:
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/_legal/privacy'
     | '/_legal/terms'
     | '/_main/'
+    | '/_main/destinations/$slug'
     | '/_main/properties/$propertyId'
     | '/_main/properties/properties'
   fileRoutesById: FileRoutesById
@@ -297,6 +309,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProtectedWishlistRouteImport
       parentRoute: typeof ProtectedRoute
     }
+    '/_main/destinations/$slug': {
+      id: '/_main/destinations/$slug'
+      path: '/destinations/$slug'
+      fullPath: '/destinations/$slug'
+      preLoaderRoute: typeof MainDestinationsSlugRouteImport
+      parentRoute: typeof MainRoute
+    }
     '/_main/properties/$propertyId': {
       id: '/_main/properties/$propertyId'
       path: '/properties/$propertyId'
@@ -342,12 +361,14 @@ const LegalRouteWithChildren = LegalRoute._addFileChildren(LegalRouteChildren)
 
 interface MainRouteChildren {
   MainIndexRoute: typeof MainIndexRoute
+  MainDestinationsSlugRoute: typeof MainDestinationsSlugRoute
   MainPropertiesPropertyIdRoute: typeof MainPropertiesPropertyIdRoute
   MainPropertiesPropertiesRoute: typeof MainPropertiesPropertiesRoute
 }
 
 const MainRouteChildren: MainRouteChildren = {
   MainIndexRoute: MainIndexRoute,
+  MainDestinationsSlugRoute: MainDestinationsSlugRoute,
   MainPropertiesPropertyIdRoute: MainPropertiesPropertyIdRoute,
   MainPropertiesPropertiesRoute: MainPropertiesPropertiesRoute,
 }

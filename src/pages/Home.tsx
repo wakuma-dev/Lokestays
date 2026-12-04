@@ -7,6 +7,7 @@ import {
   PropertySkeleton,
   usePropertiesQuery,
 } from "@/feature/properties";
+import DestinationCarousel from "@/feature/destinations/components/DestinationCarousel";
 
 const PROPERTY_GRID_ROWS_PER_BATCH = 5;
 
@@ -106,7 +107,7 @@ export default function Home() {
       {isPending && (
         <PropertySkeleton />
       )}
-
+      
       {isError && properties.length === 0 && (
         <main className="p-4 bg-[#ffffff] min-w-0 text-black text-center">
           <section className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
@@ -145,7 +146,10 @@ export default function Home() {
       )}
 
       {!isPending && properties.length > 0 && (
-        <section className="">
+        <section className="flex flex-col">
+         <div className="border-t border-border my-3 md:my-6 lg:my-12 w-screen relative left-1/2 -translate-x-1/2" />
+          <div className="space-y-4 md:space-y-8 lg:space-y-12">
+           <DestinationCarousel />
           <PropertyCollections
             properties={properties}
             onSelectProperty={() => undefined}
@@ -172,6 +176,7 @@ export default function Home() {
               )}
             </div>
           )}
+          </div>
         </section>
       )}
     </main>

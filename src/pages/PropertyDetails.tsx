@@ -5,7 +5,6 @@ import { Helmet } from "react-helmet-async";
 import {
   ArrowLeft,
   Share2,
-  Heart,
   AlertCircle,
   RefreshCw,
 } from "lucide-react";
@@ -78,7 +77,7 @@ export default function PropertyDetails() {
   });
 
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
-  const [isFavorite, setIsFavorite] = useState(false);
+  
 
   const galleryRef = useRef<HTMLDivElement>(null);
 
