@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-Cx0BB4qO.js";import{n as t}from"./Match-Huz67tOf.js";import{r as n,t as r}from"./footer-kuu9s1Q0.js";import{t as i}from"./tab-bar-B_PBibvc.js";var a=e();function o(){return(0,a.jsxs)(a.Fragment,{children:[(0,a.jsx)(n,{}),(0,a.jsx)(`main`,{children:(0,a.jsx)(t,{})}),(0,a.jsx)(r,{}),(0,a.jsx)(i,{})]})}var s=o;export{s as component};
