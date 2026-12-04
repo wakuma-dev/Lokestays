@@ -26,8 +26,8 @@ export default function PropertyHeader({
 
   return (
     <div className="flex w-full min-w-0 items-center justify-between gap-2 px-4 sm:justify-start sm:px-0">
-      <h2 className="min-w-0 truncate text-[16px] leading-[20px] sm:text-[18px] sm:leading-[24px]
-       font-semibold tracking-tight text-[#222222]">
+      <h2 className="min-w-0 truncate text-[20px] leading-[26px] tracking-tight
+             text-[#222222] font-semibold">
         {title}
       </h2>
       <Button

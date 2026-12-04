@@ -3,11 +3,11 @@ import {
   useQuery,
   type InfiniteData,
 } from "@tanstack/react-query";
-
 import {
   getProperties,
   getPropertyById,
   type GetPropertiesResponse,
+  getRecentlyViewedProperties
 } from "../api/properties.api";
 
 import type {
@@ -20,7 +20,10 @@ import type {
 // ============================================
 
 const PROPERTIES_QUERY_KEY = ["propertyDrafts"] as const;
-
+const RECENTLY_VIEWED_QUERY_KEY = [
+  ...PROPERTIES_QUERY_KEY,
+  "recently-viewed",
+] as const;
 const DEFAULT_PAGE_SIZE = 12;
 
 const PROPERTY_LOAD_TIMEOUT_MS = 20_000;
@@ -179,6 +182,42 @@ export function usePropertiesQuery(
 
       return lastPage.lastDocument;
     },
+
+    staleTime: QUERY_STALE_TIME_MS,
+
+    gcTime: QUERY_GC_TIME_MS,
+
+    refetchOnWindowFocus: false,
+
+    retry: shouldRetryQuery,
+  });
+}
+
+// ============================================
+// RECENTLY VIEWED PROPERTIES QUERY
+// ============================================
+
+export function useRecentlyViewedPropertiesQuery(
+  propertyIds: readonly string[],
+) {
+  // Normalize IDs and preserve their viewing order.
+  const normalizedIds = [
+    ...new Set(
+      propertyIds
+        .map((propertyId) => propertyId.trim())
+        .filter((propertyId) => propertyId.length > 0),
+    ),
+  ].slice(0, 10);
+
+  return useQuery({
+    queryKey: [
+      ...RECENTLY_VIEWED_QUERY_KEY,
+      normalizedIds,
+    ],
+
+    queryFn: () => getRecentlyViewedProperties(normalizedIds),
+
+    enabled: normalizedIds.length > 0,
 
     staleTime: QUERY_STALE_TIME_MS,
 

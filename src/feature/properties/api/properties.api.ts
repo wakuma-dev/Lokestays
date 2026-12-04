@@ -12,7 +12,7 @@ import {
   type QueryDocumentSnapshot,
   type DocumentData,
 } from "firebase/firestore";
-
+import { z } from "zod";
 import { db } from "@/lib/firebase/firestore";
 import {
   propertiesSchema,
@@ -26,6 +26,9 @@ const PROPERTIES_COLLECTION = "propertyDrafts";
 const PUBLIC_HOST_COLLECTION = "publicHostProfiles";
 
 const PAGE_SIZE = 12;
+const recentlyViewedPropertyIdsSchema = z
+  .array(z.string().trim().min(1, "Property ID is required"))
+  .max(10, "Maximum 10 recently viewed properties allowed");
 
 export interface GetPropertiesParams {
   cursor?: QueryDocumentSnapshot<DocumentData> | null;
@@ -226,4 +229,40 @@ export async function getProperties({
     lastDocument: documents.at(-1) ?? null,
     hasMore,
   };
+}
+export async function getRecentlyViewedProperties(propertyIds: readonly string[]): Promise<Properties[]>{
+  const validatedIds = recentlyViewedPropertyIdsSchema.parse(propertyIds);
+
+  // Remove duplicate IDs while preserving their original order.
+  const uniqueIds = [...new Set(validatedIds)];
+
+  if (uniqueIds.length === 0) {
+    return [];
+  }
+
+  const propertiesQuery = query(
+    collection(db, PROPERTIES_COLLECTION),
+    where("status", "==", "approved"),
+    where(documentId(), "in", uniqueIds),
+  );
+
+  const snapshot = await getDocs(propertiesQuery);
+
+  // Validate every returned Firestore document.
+  const properties = snapshot.docs.map((document) =>
+    parseProperty(document.id, document.data()),
+  );
+
+  // Firestore does not guarantee that "in" query results
+  // follow the order of the supplied document IDs.
+  const propertiesById = new Map(
+    properties.map((property) => [property.id, property]),
+  );
+
+  // Restore recently viewed order and exclude missing/unapproved properties.
+  return uniqueIds.flatMap((propertyId) => {
+    const property = propertiesById.get(propertyId);
+
+    return property ? [property] : [];
+  });
 }

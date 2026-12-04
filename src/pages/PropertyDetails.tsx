@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Helmet } from "react-helmet-async";
@@ -17,6 +17,7 @@ import BookingInfo from "@/feature/properties/components/booking/BookingInfo";
 import { Button } from "@/components/ui/button";
 import ProfileDetailsSkeleton from "./ProfileDetailsSkeleton";
 import { WishlistButton } from "@/feature/wishlist";
+import { useRecentlyViewedStore } from "@/feature/recently-viewed";
 
 function formatAmenityName(amenity: string): string {
   return amenity
@@ -77,9 +78,29 @@ export default function PropertyDetails() {
   });
 
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
-  
 
   const galleryRef = useRef<HTMLDivElement>(null);
+
+  // Recently Viewed: Zustand action
+  const addRecentlyViewed = useRecentlyViewedStore(
+    (state) => state.addRecentlyViewed,
+  );
+
+  const photos = property
+    ? [...property.photos].sort(
+        (first, second) => first.position - second.position,
+      )
+    : [];
+  const coverImage = photos[0]?.url;
+
+  useEffect(() => {
+    if (!property?.id || !coverImage) return;
+
+    addRecentlyViewed({
+      propertyId: property.id,
+      imageUrl: coverImage,
+    });
+  }, [property?.id, coverImage, addRecentlyViewed]);
 
   if (isPending) {
     return <ProfileDetailsSkeleton />;
@@ -153,10 +174,6 @@ export default function PropertyDetails() {
   const city = property.location?.city;
 
   const title = city ? `${propertyType} in ${city}` : propertyType;
-
-  const photos = [...property.photos].sort(
-    (first, second) => first.position - second.position,
-  );
 
   const propertyAmenities = [
     ...new Map(
@@ -251,7 +268,6 @@ export default function PropertyDetails() {
             propertyId={property.id}
             className="text-[#222222] bg-white hover:text-red-500"
           />
-         
         </div>
       </div>
 
@@ -304,13 +320,12 @@ export default function PropertyDetails() {
               >
                 <Share2 className="size-5" />
               </button>
-             <div className="flex items-center justify-center gap-1 rounded-xl px-3 py-2 transition-colors hover:bg-[#ebebeb]">
-               <WishlistButton
-                 propertyId={property.id}
+              <div className="flex items-center justify-center gap-1 rounded-xl px-3 py-2 transition-colors hover:bg-[#ebebeb]">
+                <WishlistButton
+                  propertyId={property.id}
                   className="text-[#222222] hover:text-red-500"
-                  />
-                 </div>
-          
+                />
+              </div>
             </div>
           </div>
 
@@ -424,12 +439,12 @@ export default function PropertyDetails() {
             description={
               hostProfile
                 ? `Joined Lokestays ${hostProfile.joinedAt
-                  .toDate()
-                  .toLocaleDateString("en", {
-                    month: "long",
-                    day: "numeric",
-                    year: "numeric",
-                  })}`
+                    .toDate()
+                    .toLocaleDateString("en", {
+                      month: "long",
+                      day: "numeric",
+                      year: "numeric",
+                    })}`
                 : "Host profile details are not available yet."
             }
           />
@@ -480,7 +495,7 @@ export default function PropertyDetails() {
             </ul>
           </div>
         )}
-     </section>
+      </section>
     </main>
   );
 }

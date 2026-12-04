@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { AlertCircle, RefreshCw } from "lucide-react";
+import { AlertCircle, ReceiptPoundSterling, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   PropertyCollections,
@@ -8,6 +8,7 @@ import {
   usePropertiesQuery,
 } from "@/feature/properties";
 import DestinationCarousel from "@/feature/destinations/components/DestinationCarousel";
+import RecentlyViewed from "@/feature/recently-viewed/components/RecentlyViewed";
 
 const PROPERTY_GRID_ROWS_PER_BATCH = 5;
 
@@ -147,6 +148,7 @@ export default function Home() {
 
       {!isPending && properties.length > 0 && (
         <section className="flex flex-col">
+          <RecentlyViewed />
          <div className="border-t border-border my-3 md:my-6 lg:my-12 w-screen relative left-1/2 -translate-x-1/2" />
           <div className="space-y-4 md:space-y-8 lg:space-y-12">
            <DestinationCarousel />
