@@ -10,7 +10,10 @@ export default function Navbar() {
   const isPropertyDetailsPage = /^\/properties\/[^/]+$/.test(
     location.pathname,
   );
-  const shouldHideSearch = hideSearchPaths.includes(location.pathname) || isPropertyDetailsPage;
+  const isDestinationPage = /^\/destinations\/[^/]+$/.test(
+  location.pathname,
+);
+ const shouldHideSearch = hideSearchPaths.includes(location.pathname) || isDestinationPage || isPropertyDetailsPage;
   console.log("Current Pathname:", location.pathname, "| Should Hide Search:", shouldHideSearch);
   const { handleSubmit } = useSearchSubmit();
 

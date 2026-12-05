@@ -6,4 +6,4 @@ export type {
  Destination,
  DestinationSlug,
  Destinations
-} from "./types/destination.types"
+} from "./types/destination.types";

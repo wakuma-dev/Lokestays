@@ -9,7 +9,18 @@ const firestoreTimestampSchema = z.union([
   z.date(),
   serializedTimestampSchema,
   z.string().datetime(), 
-]);
+]).transform((value) => {
+  if (value instanceof Timestamp) {
+    return value;
+  }
+  if (value instanceof Date) {
+    return Timestamp.fromDate(value);
+  }
+  if (typeof value === "string") {
+    return Timestamp.fromDate(new Date(value));
+  }
+  return new Timestamp(value.seconds, value.nanoseconds);
+});
 const propertyPhotoSchema = z.object({
   id: z.string().min(1, "Photo ID is required"),
   url: z.string().url("Invalid photo URL format"),
@@ -25,7 +36,7 @@ const propertyLocationSchema = z.object({
   longitude: z.number().min(-180, "Longitude must be >= -180").max(180, "Longitude must be <= 180"),
   address: z.string().min(5, "Address must be at least 5 characters"),
   city: z.string().min(2, "City is required"),
-  neighborhood: z.string().nullable().optional()
+  neighborhood: z.string().nullable().optional().transform((value) => value ?? "")
 });
 export const PAYMENT_PROVIDERS = [
   "telebirr",
