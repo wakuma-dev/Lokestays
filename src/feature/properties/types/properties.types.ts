@@ -40,6 +40,7 @@ export interface Properties {
   paymentAccount?: string | null;
   currentStep: string;
   status: PropertiesStatus;
+  isGuestFavorite?: boolean;
   submittedAt: Timestamp | null;
   createdAt: Timestamp;
   updatedAt: Timestamp;

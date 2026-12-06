@@ -2,6 +2,60 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Remove default Leaflet marker styling */
+.destination-price-marker {
+  background: transparent;
+  border: none;
+}
+
+/* Inactive marker */
+.destination-price-marker__pill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 76px;
+  height: 38px;
+  padding: 0 12px;
+
+  border: 1px solid #dddddd;
+  border-radius: 9999px;
+
+  background: #ffffff;
+  color: #222222;
+
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  box-shadow: 0 2px 5px rgb(0 0 0 / 20%);
+
+  cursor: pointer;
+
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+/* Active marker */
+.destination-price-marker__pill--active {
+  background: #222222;
+  color: #ffffff;
+
+  border-color: #222222;
+
+  transform: scale(1.08);
+
+  box-shadow: 0 3px 8px rgb(0 0 0 / 25%);
+}
+
+/* Hover */
+.destination-price-marker__pill:hover {
+  transform: scale(1.08);
+}
+
 @custom-variant dark (&:is(.dark *));
 html {
   scrollbar-gutter: stable;

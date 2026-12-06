@@ -70,6 +70,7 @@ export const propertiesSchema = z.object({
     "approved",
     "rejected",
   ]),
+  isGuestFavorite: z.boolean().optional(),
   submittedAt: firestoreTimestampSchema.nullable(),
   createdAt: firestoreTimestampSchema,
   updatedAt: firestoreTimestampSchema,

@@ -5,7 +5,7 @@ import App from "./App";
 import { Toaster } from "./components/ui/toast";
 import { queryClient } from "./app/provider/queryClient";
 import "./index.css";
-
+import "leaflet/dist/leaflet.css";
 const rootElement = document.getElementById("root");
 
 if (!rootElement) {

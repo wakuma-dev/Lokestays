@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import {
   Search,
   X,
@@ -64,10 +65,12 @@ const userRanges: UserProps[] = [
 
 interface MobileSearchBarProps {
   onSearch: (values: SearchValues) => void;
+  collapsedContent?: ReactNode;
 }
 
 export default function MobileSearchBar({
   onSearch,
+  collapsedContent,
 }: MobileSearchBarProps) {
   const [activeTab, setActiveTab] = useState<Tabs>("where");
   const [isOpen, setIsOpen] = useState(false);
@@ -157,13 +160,20 @@ export default function MobileSearchBar({
           setActiveTab("where");
           setIsOpen(true);
         }}
-        className="sm:hidden flex items-center justify-center w-full bg-white rounded-full p-4"
+        className={`sm:hidden flex min-w-0 w-full items-center justify-center rounded-full ${
+          collapsedContent
+            ? "h-[72px] border border-gray-200 bg-white px-3 shadow-[0_8px_24px_rgba(0,0,0,0.10)]"
+            : "bg-white p-4"
+        }`}
       >
-        <Search size={14} />
-
-        <span className="pl-4 text-[14px] leading-[18px] font-medium text-[#222]">
-          Start your search
-        </span>
+        {collapsedContent ?? (
+          <>
+            <Search size={14} />
+            <span className="pl-4 text-[14px] leading-[18px] font-medium text-[#222]">
+              Start your search
+            </span>
+          </>
+        )}
       </button>
     );
   }

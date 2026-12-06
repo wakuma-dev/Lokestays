@@ -101,17 +101,9 @@ export default function DestinationCard({
           </Badge>
         )}
 
-           <div className="absolute inset-x-2 top-2 z-10 flex items-center justify-between">
-                  <Badge
-                    variant="secondary"
-                    className="pointer-events-none h-auto px-4 py-2 text-[14px] leading-[20px] font-semibold"
-                  >
-                    Guest favorite
-                  </Badge>
-                  <WishlistButton
-                    propertyId={property.id}
-                  />
-                </div>
+        <div className="absolute inset-x-2 top-2 z-10 flex items-center justify-end">
+          <WishlistButton propertyId={property.id} />
+        </div>
         {/* Image navigation */}
         {hasMultiplePhotos && (
           <>

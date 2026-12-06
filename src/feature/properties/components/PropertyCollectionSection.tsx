@@ -209,14 +209,12 @@ export default function PropertyCollectionSection({
             "
           >
             <Link
-              to="/properties/properties"
-              search={{
-                city,
-                neighborhood: neighborhood ?? undefined,
+              to="/destinations/$slug"
+              params={{
+                slug: city.trim().toLowerCase().replace(/\s+/g, "-")
               }}
               aria-label={`Show all properties in ${city}`}
-              className="block w-full"
-            >
+              className="block w-full">
               <AspectRatio
                 ratio={1}
                 className="relative w-full overflow-hidden rounded-xl border border-border bg-white shadow-sm transition-shadow hover:shadow-md"
