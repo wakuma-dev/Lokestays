@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { useParams } from "@tanstack/react-router";
 import { AlertCircle, RefreshCw, Tag } from "lucide-react";
@@ -12,14 +12,13 @@ import {
     useDestinationPagination,
     useDestinationProperties,
 } from "@/feature/destination-properties";
+import DestinationSkeleton from "@/feature/destination-properties/components/DestinationSkeleton";
 export default function Destination(){
     const { slug } = useParams({
         from: "/_main/destinations/$slug"
     });
     const destinationName = slug.split("-").map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
     const destination = destinationName;
-    const [isMobileSheetExpanded, setIsMobileSheetExpanded] = useState(false);
-    const sheetTouchStartY = useRef<number | null>(null);
     const filters = useDestinationFiltersStore((state) => state.filters);
     const pagination = useDestinationPagination(destination);
     const propertiesQuery = useDestinationProperties({
@@ -77,9 +76,7 @@ export default function Destination(){
                   />
         </Helmet>
         {propertiesQuery.isPending && (
-            <p className="pt-[130px] text-center text-sm text-muted-foreground md:pt-0">
-              Loading stays...
-            </p>
+          <DestinationSkeleton />
         )}
         {propertiesQuery.isError && (
             <section className="flex min-h-[50vh] flex-col items-center justify-center gap-3.5 pt-[110px] md:pt-0">
@@ -151,67 +148,18 @@ export default function Destination(){
           )}
         {propertiesQuery.isSuccess &&
           propertiesQuery.data.properties.length > 0 && (
-            <section className="fixed inset-x-0 bottom-0 top-[168px] z-0 overflow-hidden md:hidden">
-              <div className="absolute inset-x-0 top-0 h-[62%]">
+            <section className="relative -mx-4 mt-[152px] md:hidden">
+              <div className="relative z-0 isolate h-[50dvh] min-h-[280px]">
                 <DestinationMap properties={visibleProperties} />
               </div>
 
               <div
-                className={`absolute inset-x-0 bottom-0 z-10 overflow-y-auto overscroll-contain rounded-t-[30px] border-t border-gray-100 bg-white shadow-[0_-8px_24px_rgba(0,0,0,0.12)] transition-[height] duration-300 ${
-                  isMobileSheetExpanded
-                    ? "h-full"
-                    : "h-[32dvh] min-h-[250px] max-h-[45dvh]"
-                }`}
-                onScroll={(event) => {
-                  const sheet = event.currentTarget;
-
-                  if (!isMobileSheetExpanded && sheet.scrollTop > 0) {
-                    sheet.scrollTop = 0;
-                    setIsMobileSheetExpanded(true);
-                  }
-                }}
-                onTouchStart={(event) => {
-                  sheetTouchStartY.current = event.touches[0]?.clientY ?? null;
-                }}
-                onTouchEnd={(event) => {
-                  const startY = sheetTouchStartY.current;
-                  const endY = event.changedTouches[0]?.clientY;
-                  sheetTouchStartY.current = null;
-
-                  if (startY === null || endY === undefined) return;
-
-                  const distance = endY - startY;
-                  if (distance < -50) {
-                    setIsMobileSheetExpanded(true);
-                  } else if (
-                    distance > 50 &&
-                    event.currentTarget.scrollTop === 0
-                  ) {
-                    setIsMobileSheetExpanded(false);
-                  }
-                }}
+                className="relative z-10 -mt-[22dvh] min-h-screen rounded-t-[30px] border-t border-gray-100 bg-white"
               >
-                <button
-                  type="button"
-                  aria-label={
-                    isMobileSheetExpanded
-                      ? "Collapse property list"
-                      : "Expand property list"
-                  }
-                  aria-expanded={isMobileSheetExpanded}
-                  onClick={() =>
-                    setIsMobileSheetExpanded((expanded) => !expanded)
-                  }
-                  className={`flex w-full items-center justify-center ${
-                    isMobileSheetExpanded ? "h-3" : "h-8"
-                  }`}
-                >
-                  <span
-                    className={`h-1 w-12 rounded-full bg-gray-300 ${
-                      isMobileSheetExpanded ? "invisible" : ""
-                    }`}
-                  />
-                </button>
+                <div
+                  aria-hidden="true"
+                  className="mx-auto mt-3 h-1 w-12 rounded-full bg-gray-300"
+                />
 
                 <div className="flex items-center justify-center gap-3 pb-5 pt-1">
                   <Tag className="size-6 fill-[#E41D59] text-[#E41D59]" />

@@ -63,9 +63,9 @@ export default function Navbar() {
           />
         </div>
       )}
-      <div 
+      <div
         aria-hidden="true"
-        className="hidden sm:block w-full border-t border-t-gray-200" 
+        className="hidden sm:block w-full border-t border-t-gray-200"
       />
     </header>
   );

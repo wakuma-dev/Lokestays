@@ -149,8 +149,7 @@ export default function Home() {
       {!isPending && properties.length > 0 && (
         <section className="flex flex-col">
           <RecentlyViewed />
-         <div className="border-t border-border my-3 md:my-6 lg:my-12 w-screen relative left-1/2 -translate-x-1/2" />
-          <div className="space-y-4 md:space-y-8 lg:space-y-12">
+        <div className="space-y-4 md:space-y-8 lg:space-y-12">
            <DestinationCarousel />
           <PropertyCollections
             properties={properties}

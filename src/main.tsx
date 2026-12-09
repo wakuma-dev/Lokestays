@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClientProvider } from "@tanstack/react-query";
+import { HelmetProvider } from "react-helmet-async";
 import App from "./App";
 import { Toaster } from "./components/ui/toast";
 import { queryClient } from "./app/provider/queryClient";
@@ -14,10 +15,12 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <Toaster>
-      <App />
-      </Toaster>
-    </QueryClientProvider>
+    <HelmetProvider>
+      <QueryClientProvider client={queryClient}>
+        <Toaster>
+          <App />
+        </Toaster>
+      </QueryClientProvider>
+    </HelmetProvider>
   </StrictMode>,
 );
