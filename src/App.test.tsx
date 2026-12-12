@@ -88,7 +88,7 @@ describe("App", () => {
     render(<App />);
 
     const routerProvider = screen.getByTestId("router-provider");
-     expect(routerProvider).toHaveAttribute("data-user", "user-123");
+    expect(routerProvider).toHaveAttribute("data-user", "user-123");
     expect(routerProvider).toHaveAttribute("data-loading", "false");
   });
 });

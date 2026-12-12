@@ -1,7 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { CircleUserRound } from "lucide-react";
 import Avatar from "react-avatar";
-
 import { useAuthStore } from "@/feature/auth";
 import { Button } from "../ui/button";
 

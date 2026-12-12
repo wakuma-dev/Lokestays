@@ -13,5 +13,5 @@ export default function NavActions(){
              <ProfileAvatar fullName={fullName} userId={user?.uid} />
              <UserMenu />
         </div>
-    )
+    );
 }

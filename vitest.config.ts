@@ -20,7 +20,6 @@ export default defineConfig({
       "node_modules/**",
       "dist/**",
     ],
-
     testTimeout: 10_000,
     hookTimeout: 10_000,
     clearMocks: true,
