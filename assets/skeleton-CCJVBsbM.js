@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-Cx0BB4qO.js";import{L as t,R as n}from"./explore-CT0eFsWB.js";import{L as r}from"./button-ay1ren-5.js";function i(e,r){return t(e,n,r)}var a=e();function o({className:e,...t}){return(0,a.jsx)(`div`,{"data-slot":`skeleton`,className:r(`animate-pulse rounded-md bg-muted`,e),...t})}export{i as n,o as t};
