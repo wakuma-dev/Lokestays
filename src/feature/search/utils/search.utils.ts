@@ -4,6 +4,7 @@ export interface SearchGuests {
   adults: number;
   children: number;
   infants: number;
+  pets: number;
 }
 
 export interface SearchValues {
@@ -14,18 +15,12 @@ export interface SearchValues {
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-
-/**
- * Builds a search URL from the user's selected filters.
- *
- * Time complexity: O(n), where n is the resulting URL length.
- */
 export function buildSearchUrl(values: SearchValues): string {
   const params = new URLSearchParams();
-  const location = values.location.trim();
+  const destination = values.location.trim();
 
-  if (location) {
-    params.set("location", location);
+  if (destination) {
+    params.set("destination", destination);
   }
 
   if (values.dates?.from) {
@@ -48,9 +43,13 @@ export function buildSearchUrl(values: SearchValues): string {
     params.set("infants", String(values.guests.infants));
   }
 
+  if (values.guests.pets > 0) {
+    params.set("pets", String(values.guests.pets));
+  }
+
   const query = params.toString();
 
-  return query ? `/search?${query}` : "/search";
+  return query ? `/explore?${query}` : "/explore";
 }
 
 /**

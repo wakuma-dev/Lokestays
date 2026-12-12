@@ -22,7 +22,7 @@ interface LocationProps {
 }
 
 interface UserProps {
-  id: "adults" | "children" | "infants";
+  id: "adults" | "children" | "infants" | "pets";
   title: string;
   subTitle: string;
 }
@@ -34,9 +34,24 @@ const locations: LocationProps[] = [
     subTitle: "Near you",
   },
   {
+    icon: Landmark,
+    title: "Addis Ketema",
+    subTitle: "Search stays in Addis Ketema",
+  },
+  {
     icon: DoorClosed,
     title: "Hawassa",
     subTitle: "Explore stays by the lake",
+  },
+  {
+    icon: Home,
+    title: "Arba Minch",
+    subTitle: "Discover lakes and natural beauty",
+  },
+  {
+    icon: Home,
+    title: "Sebeta",
+    subTitle: "Search stays in Sebeta",
   },
   {
     icon: Home,
@@ -61,10 +76,15 @@ const userRanges: UserProps[] = [
     title: "Infants",
     subTitle: "Under 2",
   },
+  {
+    id: "pets",
+    title: "Pets",
+    subTitle: "Bringing a service animal?",
+  },
 ];
 
 interface MobileSearchBarProps {
-  onSearch: (values: SearchValues) => void;
+  onSearch: (values: SearchValues) => string | null;
   collapsedContent?: ReactNode;
 }
 
@@ -80,11 +100,13 @@ export default function MobileSearchBar({
 
   const [location, setLocation] = useState("");
   const [dates, setDates] = useState<DateRange | undefined>();
+  const [searchError, setSearchError] = useState<string | null>(null);
 
   const [guests, setGuests] = useState<SearchValues["guests"]>({
-    adults: 1,
+    adults: 0,
     children: 0,
     infants: 0,
+    pets: 0,
   });
   const [today] = useState(() => {
     const date = new Date();
@@ -111,21 +133,37 @@ export default function MobileSearchBar({
   }, [isOpen]);
 
   const updateGuest = (type: keyof SearchValues["guests"], amount: number) => {
+    setSearchError(null);
     setGuests((prev) => ({
       ...prev,
-      [type]: Math.max(type === "adults" ? 1 : 0, prev[type] + amount),
+      [type]: Math.max(0, prev[type] + amount),
     }));
   };
 
   const clearGuests = () => {
+    setSearchError(null);
     setGuests({
-      adults: 1,
+      adults: 0,
       children: 0,
       infants: 0,
+      pets: 0,
     });
   };
 
   const totalGuests = guests.adults + guests.children;
+  const guestLabel = [
+    totalGuests > 0
+      ? `${totalGuests} ${totalGuests === 1 ? "guest" : "guests"}`
+      : undefined,
+    guests.infants > 0
+      ? `${guests.infants} ${guests.infants === 1 ? "infant" : "infants"}`
+      : undefined,
+    guests.pets > 0
+      ? `${guests.pets} ${guests.pets === 1 ? "pet" : "pets"}`
+      : undefined,
+  ]
+    .filter(Boolean)
+    .join(" · ") || "Add guests";
 
   const dateLabel = dates?.from
     ? `${dates.from.toLocaleDateString()}${
@@ -133,18 +171,21 @@ export default function MobileSearchBar({
       }`
     : "Add dates";
 
-  const guestLabel =
-    totalGuests > 0
-      ? `${totalGuests} ${totalGuests === 1 ? "guest" : "guests"}`
-      : "Add guests";
-
   const handleSearch = () => {
+    const error = onSearch({ location, dates, guests });
+
+    if (error) {
+      setSearchError(error);
+      return;
+    }
+
+    setSearchError(null);
     setIsOpen(false);
-    onSearch({ location, dates, guests });
   };
 
   const clearLocation = () => {
     setLocation("");
+    setSearchError(null);
     setActiveTab("where");
   };
 
@@ -160,16 +201,16 @@ export default function MobileSearchBar({
           setActiveTab("where");
           setIsOpen(true);
         }}
-        className={`sm:hidden flex min-w-0 w-full items-center justify-center rounded-full ${
+        className={`mx-auto flex h-[70px] min-w-0 w-full max-w-[460px] items-center justify-center rounded-full border border-gray-200 shadow-[0_6px_24px_rgba(0,0,0,0.10)] sm:hidden ${
           collapsedContent
-            ? "h-[72px] border border-gray-200 bg-white px-3 shadow-[0_8px_24px_rgba(0,0,0,0.10)]"
-            : "bg-white p-4"
+            ? "bg-white px-3"
+            : "bg-white px-5"
         }`}
       >
         {collapsedContent ?? (
           <>
-            <Search size={14} />
-            <span className="pl-4 text-[14px] leading-[18px] font-medium text-[#222]">
+            <Search size={18} />
+            <span className="pl-3 text-[16px] leading-[20px] font-semibold text-[#222]">
               Start your search
             </span>
           </>
@@ -234,7 +275,10 @@ export default function MobileSearchBar({
                 <input
                   ref={destinationInputRef}
                   value={location}
-                  onChange={(e) => setLocation(e.target.value)}
+                  onChange={(e) => {
+                    setLocation(e.target.value);
+                    setSearchError(null);
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
@@ -273,6 +317,7 @@ export default function MobileSearchBar({
                       onClick={(e) => {
                         e.stopPropagation();
                         setLocation(item.title);
+                        setSearchError(null);
                         setActiveTab("when");
                       }}
                       className="flex items-center gap-3 rounded-xl p-3 text-left hover:bg-gray-100"
@@ -342,6 +387,7 @@ export default function MobileSearchBar({
                   selected={dates}
                   onSelect={(range) => {
                     setDates(range);
+                    setSearchError(null);
 
                     if (range?.from && range?.to) {
                       setActiveTab("who");
@@ -349,6 +395,7 @@ export default function MobileSearchBar({
                   }}
                   disabled={{ before: today }}
                   numberOfMonths={1}
+                  className="[&_[data-range-end=true]]:!bg-[#222] [&_[data-range-end=true]]:!text-white [&_[data-range-middle=true]]:!bg-[#f1f1f1] [&_[data-range-middle=true]]:!text-[#222] [&_[data-range-start=true]]:!bg-[#222] [&_[data-range-start=true]]:!text-white [&_[data-selected-single=true]]:!bg-[#222] [&_[data-selected-single=true]]:!text-white"
                 />
               </div>
             </div>
@@ -402,7 +449,7 @@ export default function MobileSearchBar({
                       <button
                         type="button"
                         onClick={() => updateGuest(user.id, -1)}
-                        disabled={guests[user.id] <= (user.id === "adults" ? 1 : 0)}
+                        disabled={guests[user.id] <= 0}
                         className="flex h-8 w-8 items-center justify-center rounded-full border disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         −
@@ -420,7 +467,7 @@ export default function MobileSearchBar({
                             ? guests.adults + guests.children >= 15 || guests.adults >= 13
                             : user.id === "children"
                               ? guests.adults + guests.children >= 15
-                              : guests.infants >= 5
+                              : guests[user.id] >= 5
                         }
                         className="flex h-8 w-8 items-center justify-center rounded-full border disabled:cursor-not-allowed disabled:opacity-40"
                       >
@@ -476,6 +523,13 @@ export default function MobileSearchBar({
           )}
         </div>
       </div>
+
+      {searchError && (
+        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          {searchError}
+        </p>
+      )}
+
     </div>
   );
 }
