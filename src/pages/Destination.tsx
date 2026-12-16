@@ -29,13 +29,11 @@ export default function Destination(){
       const properties = propertiesQuery.data?.properties ?? [];
       const normalize = (value: string) =>
         value.toLowerCase().replace(/[^a-z0-9]/g, "");
-
       return properties.filter((property) => {
         const propertyAmenities = [
           ...property.amenities,
           ...property.roomAmenities,
         ].map(normalize);
-
         const hasAmenities = filters.amenities.every((amenity) =>
           propertyAmenities.some((value) =>
             value.includes(normalize(amenity)),
@@ -46,7 +44,6 @@ export default function Destination(){
           property.bedrooms >= filters.minBedrooms;
         const isGuestFavorite =
           !filters.guestFavorite || property.isGuestFavorite === true;
-
         return hasAmenities && hasEnoughBedrooms && isGuestFavorite;
       });
     }, [propertiesQuery.data?.properties, filters]);
@@ -54,19 +51,15 @@ export default function Destination(){
     if (propertiesQuery.isFetching || propertiesQuery.isPlaceholderData ) {
       return;
     }
-
     if (page === pagination.currentPage + 1) {
       pagination.goToNextPage(
         propertiesQuery.data?.lastDocument ?? null,
         propertiesQuery.data?.hasMore ?? false,
       );
-
       return;
     }
-
     pagination.goToPage(page);
   };
-
     return(
     <main className="mx-auto min-h-screen h-auto w-full max-w-[1600px] bg-white px-4 py-4 sm:px-6 md:px-8 md:pt-36 lg:px-12 lg:pt-50">
         <Helmet>
@@ -152,7 +145,6 @@ export default function Destination(){
               <div className="relative z-0 isolate h-[50dvh] min-h-[280px]">
                 <DestinationMap properties={visibleProperties} />
               </div>
-
               <div
                 className="relative z-10 -mt-[22dvh] min-h-screen rounded-t-[30px] border-t border-gray-100 bg-white"
               >
@@ -160,14 +152,12 @@ export default function Destination(){
                   aria-hidden="true"
                   className="mx-auto mt-3 h-1 w-12 rounded-full bg-gray-300"
                 />
-
                 <div className="flex items-center justify-center gap-3 pb-5 pt-1">
                   <Tag className="size-6 fill-[#E41D59] text-[#E41D59]" />
                   <p className="text-[16px] font-semibold text-[#222222]">
                     Prices include all fees
                   </p>
                 </div>
-
                 {visibleProperties.length > 0 ? (
                   <div className="px-5 pb-[env(safe-area-inset-bottom)]">
                     <DestinationGrid properties={visibleProperties} />

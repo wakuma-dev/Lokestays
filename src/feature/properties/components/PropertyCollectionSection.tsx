@@ -2,19 +2,16 @@ import { useRef, useState } from "react";
 import type React from "react";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import type { Properties } from "../schema/propertiesSchema";
 import PropertyCard from "./PropertyCard";
 import PropertyHeader from "./PropertyHeader";
 import { Button } from "@/components/ui/button";
-
 interface DragState {
   isDragging: boolean;
   startX: number;
   startScrollLeft: number;
 }
-
 interface PropertyCollectionSectionProps {
   title: string;
   city: string;
@@ -22,7 +19,6 @@ interface PropertyCollectionSectionProps {
   properties: Properties[];
   onSelectProperty: (propertyId: string) => void;
 }
-
 export default function PropertyCollectionSection({
   title,
   city,
@@ -36,87 +32,61 @@ export default function PropertyCollectionSection({
     const coverPhoto = [...property.photos].sort(
       (first, second) => first.position - second.position,
     )[0];
-
     return coverPhoto ? [coverPhoto.url] : [];
   });
-
   const dragStateRef = useRef<DragState>({
     isDragging: false,
     startX: 0,
     startScrollLeft: 0,
   });
-
   const hasDraggedRef = useRef(false);
-
-  // Start tracking mouse movement without capturing the pointer.
   const handlePointerDown = (
     event: React.PointerEvent<HTMLDivElement>,
   ) => {
     if (event.pointerType !== "mouse" || event.button !== 0) return;
-
     const carousel = carouselRef.current;
     if (!carousel) return;
-
     dragStateRef.current = {
       isDragging: true,
       startX: event.clientX,
       startScrollLeft: carousel.scrollLeft,
     };
-
     hasDraggedRef.current = false;
   };
-
-  // Start dragging only after the pointer moves beyond the threshold.
   const handlePointerMove = (
     event: React.PointerEvent<HTMLDivElement>,
   ) => {
     const carousel = carouselRef.current;
     const drag = dragStateRef.current;
-
     if (!carousel || !drag.isDragging) return;
-
     const distance = event.clientX - drag.startX;
-
     if (Math.abs(distance) > 5 && !hasDraggedRef.current) {
       hasDraggedRef.current = true;
-
       event.currentTarget.setPointerCapture(event.pointerId);
     }
-
     if (hasDraggedRef.current) {
       carousel.scrollLeft = drag.startScrollLeft - distance;
     }
   };
-
-  // Finish the current drag operation.
   const handlePointerUp = (
     event: React.PointerEvent<HTMLDivElement>,
   ) => {
     dragStateRef.current.isDragging = false;
-
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
   };
-
-  // Prevent accidental navigation after dragging.
   const handleClickCapture = (
     event: React.MouseEvent<HTMLDivElement>,
   ) => {
     if (!hasDraggedRef.current) return;
-
     event.preventDefault();
     event.stopPropagation();
-
     hasDraggedRef.current = false;
   };
-
-  // Scroll the carousel using navigation buttons.
   const scrollCarousel = (direction: "left" | "right") => {
     const carousel = carouselRef.current;
-
     if (!carousel) return;
-
     carousel.scrollBy({
       left:
         direction === "right"
@@ -125,19 +95,16 @@ export default function PropertyCollectionSection({
       behavior: "smooth",
     });
   };
-
   if (properties.length === 0) return null;
-
   return (
     <section className="space-y-3">
-      {/* Collection heading and navigation controls */}
+      {}
       <div className="flex items-center justify-between">
         <PropertyHeader
           title={title}
           city={city}
           neighborhood={neighborhood ?? undefined}
         />
-
         <div className="hidden shrink-0 items-center gap-2 sm:flex">
           <Button
             type="button"
@@ -149,7 +116,6 @@ export default function PropertyCollectionSection({
           >
             <ChevronLeft className="size-4" />
           </Button>
-
           <Button
             type="button"
             variant="outline"
@@ -162,8 +128,7 @@ export default function PropertyCollectionSection({
           </Button>
         </div>
       </div>
-
-      {/* Property carousel */}
+      {}
       <div
         ref={carouselRef}
         onScroll={(event) => setIsScrolled(event.currentTarget.scrollLeft > 0)}
@@ -199,7 +164,6 @@ export default function PropertyCollectionSection({
               />
             </div>
           ))}
-
           <div
             className="
               min-w-0 grow-0 shrink-0 snap-start

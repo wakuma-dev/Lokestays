@@ -18,18 +18,14 @@ export const nearbyPlaceSchema = z.object({
   longitude: z.number().finite().min(-180).max(180),
   distanceMeters: z.number().finite().nonnegative(),
 });
-
 export const nearbyPlacesRequestSchema = coordinatesSchema.extend({
   radiusMeters: z.number().int().min(100).max(5000),
 });
-
 export const nearbyPlacesResponseSchema = z.object({
   places: z.array(nearbyPlaceSchema).max(30),
   total: z.number().int().nonnegative(),
 });
-
 export type NearbyPlaceResponse = z.infer<
   typeof nearbyPlaceSchema>;
-
 export type NearbyPlacesApiResponse = z.infer<
   typeof nearbyPlacesResponseSchema>;

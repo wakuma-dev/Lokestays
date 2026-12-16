@@ -19,4 +19,3 @@ export default function WishlistSkeleton({count}: WishlistSkeletonProps){
       </section> 
     )
 }
- 

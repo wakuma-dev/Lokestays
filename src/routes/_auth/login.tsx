@@ -5,5 +5,3 @@ export const Route = createFileRoute('/_auth/login')({
   validateSearch: redirectSchema,
   component: Login,
 })
-
-

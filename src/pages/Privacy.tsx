@@ -4,16 +4,11 @@ import { Link } from "@tanstack/react-router";
 import ScrollToTopButton from "@/components/common/ScrollToTopButton";
 const LAST_UPDATED = "October 11, 2026";
 const LAST_UPDATED_ISO = "2026-10-11";
-
-
-
 interface PrivacySection {
   id: string;
   title: string;
   content: string[];
 }
-
-
 const PRIVACY_SECTIONS: readonly PrivacySection[] = [
   {
     id: "introduction",
@@ -172,9 +167,6 @@ const PRIVACY_SECTIONS: readonly PrivacySection[] = [
     ],
   },
 ] as const;
-
-/* --------------------------- Sub-components ------------------------ */
-
 const Breadcrumb = memo(() => (
   <nav aria-label="Breadcrumb" className="mt-4">
     <ol className="flex items-center gap-2">
@@ -191,7 +183,6 @@ const Breadcrumb = memo(() => (
            font-normal leading-[16px]
            motion-reduce:transition-none
            cursor-pointer"
-
         >
           Home
         </Link>
@@ -214,12 +205,10 @@ const Breadcrumb = memo(() => (
   </nav>
 ));
 Breadcrumb.displayName = "Breadcrumb";
-
 interface TableOfContentsProps {
   sections: readonly PrivacySection[];
   activeId: string;
 }
-
 const TableOfContents = memo(({ sections, activeId }: TableOfContentsProps) => (
   <aside
     role="complementary"
@@ -252,7 +241,6 @@ const TableOfContents = memo(({ sections, activeId }: TableOfContentsProps) => (
   </aside>
 ));
 TableOfContents.displayName = "TableOfContents";
-
 const PrivacySectionBlock = memo(({ section }: { section: PrivacySection }) => (
   <section
     key={section.id}
@@ -279,9 +267,6 @@ const PrivacySectionBlock = memo(({ section }: { section: PrivacySection }) => (
   </section>
 ));
 PrivacySectionBlock.displayName = "PrivacySectionBlock";
-
-/* -------------------------- Structured data ------------------------ */
-
 function buildJsonLd() {
   return {
     "@context": "https://schema.org",
@@ -304,43 +289,30 @@ function buildJsonLd() {
     ],
   };
 }
-
-/* ------------------------------ Scroll spy ------------------------- */
-
 function useActiveSection(ids: readonly string[]) {
   const [activeId, setActiveId] = useState<string>(ids[0] ?? "");
-
   useEffect(() => {
     if (ids.length === 0 || typeof IntersectionObserver === "undefined") return;
-
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) setActiveId(entry.target.id);
         }
       },
-      // Trigger when heading is near top, accounting for sticky header
       { rootMargin: "-25% 0px -70% 0px", threshold: 0 }
     );
-
     ids.forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
-
     return () => observer.disconnect();
   }, [ids]);
-
   return activeId;
 }
-
-/* -------------------------------- Page ----------------------------- */
-
 export default function Privacy() {
   const jsonLd = useMemo(buildJsonLd, []);
   const sectionIds = useMemo(() => PRIVACY_SECTIONS.map((s) => s.id), []);
   const activeId = useActiveSection(sectionIds);
-
   return (
     <main className="w-full px-4 pt-12 md:pt-20 h-auto min-h-screen bg-white text-[#222222]">
       <Helmet>
@@ -352,10 +324,8 @@ export default function Privacy() {
         <link rel="canonical" href="/privacy" />
         <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       </Helmet>
-
       <div className="w-full max-w-5xl mx-auto">
         <Breadcrumb />
-
         <header className="my-4 flex flex-col items-start gap-1.5">
           <p className="text-[#6c6c6c] text-[15px] leading-[20px] font-medium">Legal terms</p>
           <h1 className="text-[24px] leading-[29px] md:text-[32px] md:leading-[36px] text-[#222222] font-semibold">
@@ -367,10 +337,8 @@ export default function Privacy() {
             <time dateTime={LAST_UPDATED_ISO}>{LAST_UPDATED}</time>
           </p>
         </header>
-
         <div className="grid grid-cols-1 gap-10 py-4 lg:grid-cols-[240px_1fr]">
           <TableOfContents sections={PRIVACY_SECTIONS} activeId={activeId} />
-
           <article className="min-w-0">
             <div className="mb-10 rounded-xl border border-gray-200 bg-gray-50 p-5 sm:p-6">
               <h2 className="mb-2 text-[15px] leading-[20px] font-semibold">About this policy</h2>
@@ -381,7 +349,6 @@ export default function Privacy() {
                 platform.
               </p>
             </div>
-
             <div className="space-y-10">
               {PRIVACY_SECTIONS.map((section) => (
                 <PrivacySectionBlock key={section.id} section={section} />

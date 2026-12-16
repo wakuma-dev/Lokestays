@@ -1,6 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import ProtectedLayout from "@/layouts/ProtectedLayout";
-
 export const Route = createFileRoute("/_protected")({
   beforeLoad: ({ context, location }) => {
 if (context.authLoading) {

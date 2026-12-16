@@ -29,13 +29,11 @@ import img3 from "../assets/image/f5r5JbkkNjnS1_S9dq9iH9qHlBdF6UfNhA0RiaXh8lekGP
 import img4 from "../assets/image/ha-lHmne5MVg3k4_ozGpyuZwWAHPd0yBeckmk2rLYBH0YTTvn6gcsjPOlo4Gw7kKDIBrxCX_hJh3f23sUkY2QwQiD3dACWNJthcP-KhX4B6uesiPQymnx74wDnm8edJFfNWelSbLYmhtCcP-LANm6-h5Tsw72ToP0LtU8VSe5iDcKCQulMwc3V1SgVwivi67.jpg";
 import img5 from "../assets/image/o6CA4S7yhzH8YnoIOIWJmkRo_LhUB9RKSZYvZNFlKCQvmQ6iwVfiJAeLCR1wllGSewMU4HOZog8L3BfdVF_FIp-J08ILeD7OATyO-E-h0pxGKBNQw9ltGtrUtosQfKClxTvikOj74_vVMjDVwCbL4dxFT_vt4t4cCb-I9BBXzqXiq8XoHfntaSj1Gz32v8c3.jpg";
 import img6 from "../assets/image/yGtI_yUCSumYNBzU1Cgdz541hcX1-7atP0c836mS4-YcDFW5ZZrrjsDKy_a_RhNytSXf6kCrYtngh-8KsMHiVWqX-qKnPcXUL8nAewOZZzjoe2m6HE_3ACbE3vDifQnfp4OuCHDazoPMYhENpnF4Y-j9QYuHV9nEkr4tsyvWV-ZLvSPNZzVHa-jfrmUm8kdC.jpg";
-
 interface ListingItem {
   image: string;
   title: string;
   description: string;
 }
-
 const listingItems: ListingItem[] = [
   {
     image: img,
@@ -74,40 +72,30 @@ const listingItems: ListingItem[] = [
       "Explore available properties and find the right space for your next getaway.",
   },
 ];
-
 function getFirebaseRegisterError(error: FirebaseError): string {
   switch (error.code) {
     case "auth/email-already-in-use":
       return "This email is already registered. Please log in.";
-
     case "auth/invalid-email":
       return "Please enter a valid email address.";
-
     case "auth/weak-password":
       return "Your password is too weak.";
-
     case "auth/network-request-failed":
       return "Network error. Please check your connection.";
-
     case "auth/operation-not-allowed":
       return "Email registration is currently disabled.";
-
     case "auth/too-many-requests":
       return "Too many attempts. Please try again later.";
-
     default:
       console.error("Firebase registration error:", {
         code: error.code,
         message: error.message,
       });
-
       return "Something went wrong. Please try again.";
   }
 }
-
 const SLIDER_DURATION = 6000;
 const BORDER_RADIUS = 16;
-
 const AUTO_COMPLETE: Record<keyof RegisterDataType, string> = {
   fullName: "name",
   email: "email",
@@ -117,25 +105,19 @@ const AUTO_COMPLETE: Record<keyof RegisterDataType, string> = {
   createdAt: "off",
   agreeTerms: "off",
 };
-
 export default function Register() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [registerError, setRegisterError] = useState("");
-
   const [dimensions, setDimensions] = useState({
     width: 0,
     height: 0,
   });
-
   const navigate = useNavigate();
   const signupMutation = useSignup();
   const { add } = useToast();
-
   const progressBorderRef = useRef<HTMLDivElement>(null);
-
   const currentItem = listingItems[currentIndex];
-
   const form = useForm({
     defaultValues: {
       fullName: "",
@@ -145,38 +127,30 @@ export default function Register() {
       initialRole: "guest",
       agreeTerms: false,
     } as RegisterDataType,
-
     validators: {
       onBlur: registerSchema,
       onSubmit: registerSchema,
     },
-
     onSubmit: async ({ value }) => {
       setRegisterError("");
-
       try {
         await signupMutation.mutateAsync(value);
-
         add({
           type: "success",
           title: "Success",
           description: "User registered successfully.",
         });
-
         await navigate({
           to: "/login",
           replace: true,
         });
       } catch (error: unknown) {
         console.error("Registration failed:", error);
-
         const message =
           error instanceof FirebaseError
             ? getFirebaseRegisterError(error)
             : "Something went wrong. Please try again.";
-
         setRegisterError(message);
-
         add({
           type: "error",
           title: "Registration failed",
@@ -185,48 +159,35 @@ export default function Register() {
       }
     },
   });
-
-  // Observe the carousel container dimensions.
   useEffect(() => {
     const element = progressBorderRef.current;
-
     if (!element) return;
-
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) return;
-
       setDimensions({
         width: entry.contentRect.width,
         height: entry.contentRect.height,
       });
     });
-
     observer.observe(element);
-
     return () => observer.disconnect();
   }, []);
-
-  // Automatically advance the carousel.
   useEffect(() => {
     if (isPaused) return;
-
     const timerId = window.setTimeout(() => {
       setCurrentIndex(
         (previousIndex) =>
           (previousIndex + 1) % listingItems.length,
       );
     }, SLIDER_DURATION);
-
     return () => window.clearTimeout(timerId);
   }, [currentIndex, isPaused]);
-
   const handleNext = (): void => {
     setCurrentIndex(
       (previousIndex) =>
         (previousIndex + 1) % listingItems.length,
     );
   };
-
   const handleBack = (): void => {
     setCurrentIndex(
       (previousIndex) =>
@@ -234,15 +195,12 @@ export default function Register() {
         listingItems.length,
     );
   };
-
   const { width, height } = dimensions;
-
   const radius = Math.min(
     BORDER_RADIUS,
     width / 2,
     height / 2,
   );
-
   const borderPath =
     width > 0 && height > 0
       ? [
@@ -252,20 +210,16 @@ export default function Register() {
           `A ${radius} ${radius} 0 0 0 ${width} ${height - radius}`,
         ].join(" ")
       : "";
-
   return (
     <main className="lg:bg-[#6D6E71] min-h-screen h-auto p-4 w-full">
       <Helmet>
         <title>Sign up - Lokestays</title>
-
         <meta
           name="description"
           content="Create your Lokestays account to discover houses, apartments, and comfortable places to stay. Join Lokestays and find your next stay with ease."
         />
-
         <meta name="robots" content="noindex, follow" />
       </Helmet>
-
       <div
         className="mx-auto w-full max-w-6xl bg-[#fff] md:p-4 overflow-hidden
           grid grid-cols-1 lg:grid-cols-2
@@ -291,12 +245,10 @@ export default function Register() {
             fetchPriority="high"
             className="absolute inset-0 w-full h-full object-cover"
           />
-
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"
           />
-
           <div
             aria-live="off"
             className="absolute inset-x-0 top-3 w-full"
@@ -306,19 +258,16 @@ export default function Register() {
                 Find your <br />
                 <span className="text-[#0F766E]">Perfect</span> Stay
               </h1>
-
               <div className="flex flex-col space-y-0.5">
                 <p className="text-white font-normal tracking-normal text-[15px] leading-[20px]">
                   Discover beautiful houses, apartments and more
                 </p>
-
                 <p className="text-white font-normal tracking-normal text-[15px] leading-[20px]">
                   Book with confidence, stay with peace of mind.
                 </p>
               </div>
             </div>
           </div>
-
           <div
             aria-live="off"
             className="absolute inset-x-0 w-full bottom-3"
@@ -331,12 +280,10 @@ export default function Register() {
                 <h2 className="font-serif text-[32px] leading-[37px] text-white tracking-normal">
                   {currentItem.title}
                 </h2>
-
                 <p className="text-white text-[15px] leading-[20px] tracking-normal">
                   {currentItem.description}
                 </p>
               </div>
-
               <div className="flex gap-2 shrink-0">
                 <Button
                   variant="outline"
@@ -347,7 +294,6 @@ export default function Register() {
                 >
                   <ChevronLeft aria-hidden="true" size={20} />
                 </Button>
-
                 <Button
                   variant="outline"
                   size="icon"
@@ -358,7 +304,6 @@ export default function Register() {
                   <ChevronRight aria-hidden="true" size={20} />
                 </Button>
               </div>
-
               {width > 0 && height > 0 && (
                 <svg
                   key={currentItem.image}
@@ -379,7 +324,6 @@ export default function Register() {
             </div>
           </div>
         </section>
-
         <section className="flex flex-col justify-center md:items-center">
           <Card
             size="default"
@@ -396,7 +340,6 @@ export default function Register() {
               >
                 Create your account
               </CardTitle>
-
               <CardDescription
                 className="text-[#6c6c6c] 
                 text-[14px] leading-[16px] font-medium md:text-[15px] md:leading-[20px]"
@@ -405,7 +348,6 @@ export default function Register() {
                 save your favorites, and make your next stay feel like home
               </CardDescription>
             </CardHeader>
-
             <CardContent>
               <form
                 id="register-form"
@@ -426,7 +368,6 @@ export default function Register() {
                     />
                   )}
                 </form.Field>
-
                 <form.Field name="email">
                   {(field) => (
                     <MyInput
@@ -448,7 +389,6 @@ export default function Register() {
                     />
                   )}
                 </form.Field>
-
                 <form.Field name="confirmPassword">
                   {(field) => (
                     <MyInput
@@ -465,7 +405,6 @@ export default function Register() {
                     <MyCheckbox field={field} />
                   )}
                 </form.Field>
-
                 {registerError && (
                   <p
                     role="alert"
@@ -477,7 +416,6 @@ export default function Register() {
                 )}
               </form>
             </CardContent>
-
             <CardFooter className="flex flex-col -mt-1 gap-1.5">
               <form.Subscribe
                 selector={(state) => [
@@ -504,7 +442,6 @@ export default function Register() {
                   </Button>
                 )}
               </form.Subscribe>
-
               <span
                 aria-label="Already account"
                 className="text-[13px] text-[#222222] font-normal tracking-normal leading-[17px]"

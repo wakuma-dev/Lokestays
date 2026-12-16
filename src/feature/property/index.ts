@@ -3,19 +3,16 @@ import type {
   NearbyPlacesRequest,
   NearbyPlacesResponse,
 } from "./types/location.types";
-
 interface Env {
   OVERPASS_URL: string;
   ALLOWED_ORIGINS: string;
 }
-
 function isNearbyPlacesRequest(
   value: unknown,
 ): value is NearbyPlacesRequest {
   if (typeof value !== "object" || value === null) {
     return false;
   }
-
   if (
     !("latitude" in value) ||
     !("longitude" in value) ||
@@ -23,9 +20,7 @@ function isNearbyPlacesRequest(
   ) {
     return false;
   }
-
   const { latitude, longitude, radiusMeters } = value;
-
   return (
     typeof latitude === "number" &&
     Number.isFinite(latitude) &&
@@ -41,7 +36,6 @@ function isNearbyPlacesRequest(
     radiusMeters <= 5000
   );
 }
-
 function createResponse(
   body: unknown,
   status: number,
@@ -51,40 +45,33 @@ function createResponse(
   const allowedOrigins = env.ALLOWED_ORIGINS
     .split(",")
     .map((item) => item.trim());
-
   const headers = new Headers({
     "Content-Type": "application/json",
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
   });
-
   if (origin && allowedOrigins.includes(origin)) {
     headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Vary", "Origin");
   }
-
   return new Response(JSON.stringify(body), {
     status,
     headers,
   });
 }
-
 export default {
   async fetch(
     request: Request,
     env: Env,
   ): Promise<Response> {
     const origin = request.headers.get("Origin");
-
     if (request.method === "OPTIONS") {
       const allowedOrigins = env.ALLOWED_ORIGINS
         .split(",")
         .map((item) => item.trim());
-
       if (!origin || !allowedOrigins.includes(origin)) {
         return new Response(null, { status: 403 });
       }
-
       return new Response(null, {
         status: 204,
         headers: {
@@ -96,7 +83,6 @@ export default {
         },
       });
     }
-
     if (request.method !== "POST") {
       return createResponse(
         { error: "Method not allowed" },
@@ -105,7 +91,6 @@ export default {
         env,
       );
     }
-
     if (
       origin &&
       !env.ALLOWED_ORIGINS.split(",")
@@ -119,9 +104,7 @@ export default {
         env,
       );
     }
-
     let body: unknown;
-
     try {
       body = await request.json();
     } catch {
@@ -132,7 +115,6 @@ export default {
         env,
       );
     }
-
     if (!isNearbyPlacesRequest(body)) {
       return createResponse(
         { error: "Invalid location parameters" },
@@ -141,14 +123,11 @@ export default {
         env,
       );
     }
-
     const controller = new AbortController();
-
     const timeout = setTimeout(
       () => controller.abort(),
       25_000,
     );
-
     try {
       const places = await discoverNearbyPlaces(
         {
@@ -159,12 +138,10 @@ export default {
         controller.signal,
         env.OVERPASS_URL,
       );
-
       const result: NearbyPlacesResponse = {
         places: places.slice(0, 30),
         total: Math.min(places.length, 30),
       };
-
       return createResponse(
         result,
         200,

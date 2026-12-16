@@ -4,7 +4,6 @@ import {
 } from "@tanstack/react-router";
 import { type User } from "firebase/auth";
 import { routeTree } from "@/routeTree.gen";
-
 const history = createBrowserHistory();
 export interface RouterContext {
   authUser: User | null;
@@ -21,7 +20,6 @@ export const router = createRouter({
    authLoading: false
   }
 });
-
 declare module "@tanstack/react-router" {
   interface Register {
     router: typeof router;

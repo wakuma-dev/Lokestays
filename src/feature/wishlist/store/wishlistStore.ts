@@ -1,7 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage, devtools } from "zustand/middleware";
 import { getWishlists, addWishlist, removeWishlist, type Wishlist} from "@/feature/wishlist";
-
 interface WishlistState {
     wishlists: Wishlist[];
     setWishlists: (wishlists: Wishlist[]) => void;

@@ -11,7 +11,6 @@ export default function Logo(){
               alt="lokestays logo"
               className="w-[160px] h-auto hidden sm:block" 
               />
-            
         </picture>
         </Link>
     )

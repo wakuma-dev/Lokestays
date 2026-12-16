@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import  BecomeHostButton  from "./BecomeHostButton";
-
 describe("BecomeHostButton", () => {
     it("renders an external links with accessible name and visible results", () => {
         render(<BecomeHostButton />);

@@ -23,12 +23,10 @@ import {
   CookingPot,
 } from "lucide-react";
 import type { ReactNode } from "react";
-
 interface DestinationFiltersProps {
   mobileSearchBar: ReactNode;
   onBack: () => void;
 }
-
 const QUICK_FILTERS = [
   { label: "Wifi", value: "Wifi" },
   { label: "TV", value: "TV" },
@@ -40,7 +38,6 @@ const QUICK_FILTERS = [
   { label: "Kitchen", value: "Kitchen" },
   { label: "1+ bedrooms", value: "1+ bedrooms" },
 ];
-
 const RECOMMENDED_FILTERS = [
   { label: "TV", icon: Tv },
   { label: "Self check-in", icon: KeyRound },
@@ -50,7 +47,6 @@ const RECOMMENDED_FILTERS = [
   { label: "Air conditioning", icon: Wind },
   { label: "Kitchen", icon: CookingPot },
 ];
-
 export default function DestinationFilters({
   mobileSearchBar,
   onBack,
@@ -58,16 +54,13 @@ export default function DestinationFilters({
   const setFilters = useDestinationFiltersStore((state) => state.setFilters);
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
-
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
   const [minBedrooms, setMinBedrooms] = useState<number | null>(null);
   const [guestFavorite, setGuestFavorite] = useState(false);
-
   const selectedCount =
     selectedAmenities.length +
     (minBedrooms !== null ? 1 : 0) +
     (guestFavorite ? 1 : 0);
-
   const selectedValues = useMemo(() => {
     return [
       ...selectedAmenities,
@@ -75,7 +68,6 @@ export default function DestinationFilters({
       ...(minBedrooms !== null ? [`${minBedrooms}+ bedrooms`] : []),
     ];
   }, [selectedAmenities, guestFavorite, minBedrooms]);
-
   const emitFilters = (
     amenities: string[],
     bedrooms: number | null,
@@ -87,12 +79,10 @@ export default function DestinationFilters({
       guestFavorite: favorite,
     });
   };
-
   const toggleFilter = (value: string) => {
     let nextAmenities = selectedAmenities;
     let nextBedrooms = minBedrooms;
     let nextFavorite = guestFavorite;
-
     if (value === "Guest favorite") {
       nextFavorite = !guestFavorite;
       setGuestFavorite(nextFavorite);
@@ -103,38 +93,30 @@ export default function DestinationFilters({
       nextAmenities = selectedAmenities.includes(value)
         ? selectedAmenities.filter((item) => item !== value)
         : [...selectedAmenities, value];
-
       setSelectedAmenities(nextAmenities);
     }
-
     emitFilters(nextAmenities, nextBedrooms, nextFavorite);
   };
-
   const clearFilters = () => {
     setSelectedAmenities([]);
     setMinBedrooms(null);
     setGuestFavorite(false);
-
     emitFilters([], null, false);
   };
-
   const removeSelectedFilter = (value: string) => {
     if (/^\d+\+ bedrooms$/.test(value)) {
       setMinBedrooms(null);
       emitFilters(selectedAmenities, null, guestFavorite);
       return;
     }
-
     toggleFilter(value);
   };
-
   const filteredRecommendations = RECOMMENDED_FILTERS.filter((filter) =>
     filter.label.toLowerCase().includes(search.toLowerCase()),
   );
-
   return (
     <div className="w-full min-w-0">
-      {/* Filters button */}
+      {}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <div className="flex items-center gap-3 sm:hidden">
           <button
@@ -165,25 +147,21 @@ export default function DestinationFilters({
             )}
           </DialogTrigger>
         </div>
-
         <DialogContent className="flex max-h-[85vh] max-w-[700px] flex-col gap-0 overflow-hidden rounded-[24px] p-0">
-          {/* Header */}
+          {}
           <DialogHeader className="relative flex h-16 shrink-0 items-center justify-center border-b border-border">
             <DialogTitle className="text-lg font-semibold">
               Filters
             </DialogTitle>
-
             <DialogDescription className="sr-only">
               Search and select property filters.
             </DialogDescription>
           </DialogHeader>
-
-          {/* Scrollable content */}
+          {}
           <div className="min-h-0 flex-1 overflow-y-auto px-7 py-5">
-            {/* Search */}
+            {}
             <div className="relative mb-10">
               <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#222222]" />
-
               <input
                 type="text"
                 value={search}
@@ -192,14 +170,12 @@ export default function DestinationFilters({
                 className="h-[60px] w-full rounded-full border border-border bg-white pl-12 pr-5 text-sm outline-none transition focus:border-[#222222]"
               />
             </div>
-
-            {/* Selected filters */}
+            {}
             {selectedCount > 0 && (
               <section className="mb-8 border-b border-border pb-8">
                 <h3 className="mb-5 text-xl font-semibold">
                   Selected
                 </h3>
-
                 <div className="flex flex-wrap gap-2">
                   {selectedValues.map((value) => (
                     <button
@@ -215,20 +191,17 @@ export default function DestinationFilters({
                 </div>
               </section>
             )}
-
-            {/* Recommended filters */}
+            {}
             <section className="border-b border-border pb-8">
               <h3 className="mb-5 text-xl font-semibold">
                 Recommended for you
               </h3>
-
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 {filteredRecommendations.map((filter) => {
                   const Icon = filter.icon;
                   const isSelected = selectedAmenities.includes(
                     filter.label,
                   );
-
                   return (
                     <button
                       key={filter.label}
@@ -246,7 +219,6 @@ export default function DestinationFilters({
                       >
                         <Icon className="size-12 text-[#222222] transition-transform group-hover:scale-110" />
                       </div>
-
                       <span className="text-sm font-medium">
                         {filter.label}
                       </span>
@@ -254,20 +226,17 @@ export default function DestinationFilters({
                   );
                 })}
               </div>
-
               {filteredRecommendations.length === 0 && (
                 <p className="py-6 text-center text-sm text-muted-foreground">
                   No matching filters found.
                 </p>
               )}
             </section>
-
-            {/* Bedrooms */}
+            {}
             <section className="py-8">
               <h3 className="mb-5 text-xl font-semibold">
                 Bedrooms
               </h3>
-
               <div className="flex flex-wrap gap-3">
                 {[1, 2, 3, 4, 5].map((count) => (
                   <button
@@ -295,8 +264,7 @@ export default function DestinationFilters({
               </div>
             </section>
           </div>
-
-          {/* Footer */}
+          {}
           <div className="flex shrink-0 items-center justify-between border-t border-border bg-white px-7 py-5">
             <button
               type="button"
@@ -305,7 +273,6 @@ export default function DestinationFilters({
             >
               Clear all
             </button>
-
             <Button
               type="button"
               onClick={() => setIsOpen(false)}
@@ -315,7 +282,6 @@ export default function DestinationFilters({
             </Button>
           </div>
         </DialogContent>
-
         <div className="mt-6 flex min-w-0 items-center gap-3 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:hidden">
           {QUICK_FILTERS.map((filter) => {
             const isSelected =
@@ -324,7 +290,6 @@ export default function DestinationFilters({
                 : filter.value === "1+ bedrooms"
                   ? minBedrooms === 1
                   : selectedAmenities.includes(filter.value);
-
             return (
               <button
                 key={filter.value}
@@ -342,7 +307,6 @@ export default function DestinationFilters({
             );
           })}
         </div>
-
         <div className="hidden items-center justify-center gap-3 sm:flex">
           <DialogTrigger
             render={
@@ -372,7 +336,6 @@ export default function DestinationFilters({
                   : filter.value === "1+ bedrooms"
                     ? minBedrooms === 1
                     : selectedAmenities.includes(filter.value);
-
               return (
                 <button
                   key={filter.value}

@@ -13,23 +13,19 @@ export async function fetchNearbyPlaces(
   signal: AbortSignal,
 ): Promise<NearbyPlacesApiResponse> {
   const request = nearbyPlacesRequestSchema.safeParse(input);
-
   if (!request.success) {
     throw new LocationApiError(
       "Invalid location request parameters.",
       400,
     );
   }
-
   if (!LOCATION_API_URL) {
     throw new LocationApiError(
       "Location API URL is not configured.",
       500,
     );
   }
-
   let response: Response;
-
   try {
     response = await fetch(LOCATION_API_URL, {
       method: "POST",
@@ -44,22 +40,18 @@ export async function fetchNearbyPlaces(
     if (error instanceof Error && error.name === "AbortError") {
       throw error;
     }
-
     throw new LocationApiError(
       "Unable to connect to the location service.",
       503,
     );
   }
-
   if (!response.ok) {
     throw new LocationApiError(
       "The location service could not complete your request.",
       response.status,
     );
   }
-
   let responseBody: unknown;
-
   try {
     responseBody = await response.json();
   } catch {
@@ -68,15 +60,12 @@ export async function fetchNearbyPlaces(
       502,
     );
   }
-
   const result = nearbyPlacesResponseSchema.safeParse(responseBody);
-
   if (!result.success) {
     throw new LocationApiError(
       "The location service returned an invalid response.",
       502,
     );
   }
-
   return result.data;
 }

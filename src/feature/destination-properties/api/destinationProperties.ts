@@ -13,9 +13,7 @@ import { type GetDestinationPropertiesParams,
         type GetDestinationPropertiesResponse,
         DESTINATION_PAGE_SIZE
 } from "../types/destinationProperties.types";
-
 const PROPERTIES_COLLECTION = "propertyDrafts";
-
 export async function getDestinationProperties({
     destination,
     cursor = null,
@@ -44,13 +42,11 @@ export async function getDestinationProperties({
   const snapshot = await getDocs(propertiesQuery);
   const hasMore = snapshot.docs.length > pageSize;
   const documents = snapshot.docs.slice(0, pageSize);
-
   const properties = documents.map((document) => {
   const result = propertiesSchema.safeParse({
       ...document.data(),
       id: document.id,
     });
-
     if (!result.success) {
       console.error("DESTINATION PROPERTY VALIDATION FAILED:", {
         propertyId: document.id,
@@ -58,14 +54,11 @@ export async function getDestinationProperties({
       });
        throw new Error(`Invalid destination property document: ${document.id}`,);
     }
-
     return result.data;
   });
-
   return {
     properties,
     lastDocument: documents.at(-1) ?? null,
     hasMore,
   };
 }
-

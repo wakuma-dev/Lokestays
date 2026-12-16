@@ -18,48 +18,38 @@ import { Button } from "@/components/ui/button";
 import ProfileDetailsSkeleton from "./ProfileDetailsSkeleton";
 import { WishlistButton } from "@/feature/wishlist";
 import { useRecentlyViewedStore } from "@/feature/recently-viewed";
-
 function formatAmenityName(amenity: string): string {
   return amenity
     .replace(/[-_]+/g, " ")
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
-
 function getAmenityDescription(
   amenity: string,
   city: string | undefined,
 ): string | null {
   const normalizedAmenity = amenity.trim().toLowerCase().replace(/[-_]+/g, " ");
   const destination = city || "the area";
-
   if (normalizedAmenity === "hot tub") {
     return `A relaxing place to unwind after exploring ${destination}.`;
   }
-
   if (normalizedAmenity === "kitchen") {
     return "Prepare meals during your stay.";
   }
-
   if (normalizedAmenity === "indoor fireplace") {
     return "Settle in by the fireplace during your stay.";
   }
-
   if (normalizedAmenity === "waterfront") {
     return "Stay close to the water.";
   }
-
   if (normalizedAmenity === "air conditioning") {
     return "Keep comfortable indoors.";
   }
-
   return null;
 }
-
 export default function PropertyDetails() {
   const { propertyId } = useParams({
     from: "/_main/properties/$propertyId",
   });
-
   const {
     data: property,
     isPending,
@@ -68,7 +58,6 @@ export default function PropertyDetails() {
     isFetching,
     refetch,
   } = usePropertyQuery({ propertyId });
-
   const { data: hostProfile } = useQuery({
     queryKey: ["publicHostProfiles", property?.hostId],
     queryFn: () => getPublicHostProfile(property?.hostId ?? ""),
@@ -76,47 +65,36 @@ export default function PropertyDetails() {
     staleTime: 1000 * 60 * 15,
     retry: false,
   });
-
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
-
   const galleryRef = useRef<HTMLDivElement>(null);
-
-  // Recently Viewed: Zustand action
   const addRecentlyViewed = useRecentlyViewedStore(
     (state) => state.addRecentlyViewed,
   );
-
   const photos = property
     ? [...property.photos].sort(
         (first, second) => first.position - second.position,
       )
     : [];
   const coverImage = photos[0]?.url;
-
   useEffect(() => {
     if (!property?.id || !coverImage) return;
-
     addRecentlyViewed({
       propertyId: property.id,
       imageUrl: coverImage,
     });
   }, [property?.id, coverImage, addRecentlyViewed]);
-
   if (isPending) {
     return <ProfileDetailsSkeleton />;
   }
-
   if (isError) {
     return (
       <main className="min-w-0 bg-[#ffffff] p-4 text-center text-black">
         <section className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
           <AlertCircle className="size-10 text-destructive" />
-
           <div className="flex flex-col items-center gap-2 text-center">
             <h2 className="text-[18px] font-medium leading-[24px]">
               Unable to load property
             </h2>
-
             <p
               role="alert"
               className="text-[14px] leading-[20px] text-muted-foreground"
@@ -125,7 +103,6 @@ export default function PropertyDetails() {
                 ? error.message
                 : "This property doesn't exist or something went wrong while loading it."}
             </p>
-
             <Button
               type="button"
               onClick={() => void refetch()}
@@ -142,18 +119,15 @@ export default function PropertyDetails() {
       </main>
     );
   }
-
   if (!property) {
     return (
       <main className="min-w-0 bg-[#ffffff] p-4 text-center text-black">
         <section className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
           <AlertCircle className="size-10 text-muted-foreground" />
-
           <div className="flex flex-col items-center gap-2 text-center">
             <h2 className="text-[18px] font-medium leading-[24px]">
               Property not found
             </h2>
-
             <p
               role="alert"
               className="text-[14px] leading-[20px] text-muted-foreground"
@@ -165,16 +139,12 @@ export default function PropertyDetails() {
       </main>
     );
   }
-
   const propertyType =
     property.structure?.trim() ||
     property.privacyType?.trim() ||
     "Stay";
-
   const city = property.location?.city;
-
   const title = city ? `${propertyType} in ${city}` : propertyType;
-
   const propertyAmenities = [
     ...new Map(
       [...property.amenities, ...property.roomAmenities].map((amenity) => [
@@ -183,7 +153,6 @@ export default function PropertyDetails() {
       ]),
     ).values(),
   ];
-
   const amenityHighlights = propertyAmenities
     .map((amenity) => ({
       name: formatAmenityName(amenity),
@@ -194,7 +163,6 @@ export default function PropertyDetails() {
         highlight.description !== null,
     )
     .slice(0, 3);
-
   const hasValidCoordinates =
     property.location !== null &&
     property.location !== undefined &&
@@ -204,23 +172,18 @@ export default function PropertyDetails() {
     property.location.latitude <= 90 &&
     property.location.longitude >= -180 &&
     property.location.longitude <= 180;
-
   const handleGalleryScroll = () => {
     const gallery = galleryRef.current;
-
     if (!gallery || gallery.clientWidth === 0) {
       return;
     }
-
     const index = Math.round(
       gallery.scrollLeft / gallery.clientWidth,
     );
-
     setCurrentPhotoIndex(
       Math.min(Math.max(index, 0), photos.length - 1),
     );
   };
-
   const handleShare = async () => {
     try {
       if (navigator.share) {
@@ -241,7 +204,6 @@ export default function PropertyDetails() {
       }
     }
   };
-
   const locationText = property.location
     ? [
         property.location.neighborhood,
@@ -251,14 +213,12 @@ export default function PropertyDetails() {
         .filter(Boolean)
         .join(", ")
     : "";
-
   return (
     <main className="mx-auto min-h-screen w-full max-w-6xl pb-8 sm:px-4 sm:pt-28 md:px-6 md:pt-36">
       <Helmet>
         <title>{title} | Lokestays</title>
         <meta name="description" content="" />
       </Helmet>
-
       <div className="hidden sm:flex items-center justify-between w-full">
         <h1 className="text-[26px] font-medium leading-[30px] tracking-tight text-[#222222]">
           {title}
@@ -270,8 +230,7 @@ export default function PropertyDetails() {
           />
         </div>
       </div>
-
-      {/* Mobile photo gallery */}
+      {}
       {photos.length > 0 && (
         <section className="relative mt-0 sm:hidden">
           <div
@@ -299,8 +258,7 @@ export default function PropertyDetails() {
               </div>
             ))}
           </div>
-
-          {/* Back, share and favorite controls */}
+          {}
           <div className="absolute left-4 right-4 top-4 flex items-center justify-between">
             <button
               type="button"
@@ -310,7 +268,6 @@ export default function PropertyDetails() {
             >
               <ArrowLeft className="size-6" />
             </button>
-
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -328,15 +285,13 @@ export default function PropertyDetails() {
               </div>
             </div>
           </div>
-
-          {/* Photo counter */}
+          {}
           <div className="absolute bottom-5 right-4 rounded-md bg-black/60 px-3 py-1 text-sm font-semibold text-white">
             {currentPhotoIndex + 1} / {photos.length}
           </div>
         </section>
       )}
-
-      {/* Desktop photo collage */}
+      {}
       {photos.length > 0 && (
         <section className="mt-4 hidden h-[400px] gap-2 sm:grid sm:grid-cols-4 sm:grid-rows-2">
           {photos.slice(0, 5).map((photo, index) => (
@@ -357,38 +312,32 @@ export default function PropertyDetails() {
           ))}
         </section>
       )}
-
-      {/* Mobile property information */}
+      {}
       <section className="relative z-10 -mt-6 rounded-t-[28px] px-5 pb-8 pt-8 sm:hidden">
         <h1 className="text-center text-2xl font-semibold leading-tight tracking-tight text-[#222222]">
           {title}
         </h1>
-
         {locationText && (
           <p className="mt-5 text-center text-muted-foreground">
             {locationText}
           </p>
         )}
       </section>
-
-      {/* Mobile booking card */}
+      {}
       <section className="px-5 pb-6 sm:hidden">
         <BookingCard
           pricePerNight={property.pricePerNight}
           guestCapacity={property.guestCapacity}
         />
       </section>
-
-      {/* Desktop property information */}
+      {}
       <div className="mt-6 hidden grid-cols-3 gap-3 sm:grid">
-
-        {/* Left column */}
+        {}
         <section className="col-span-2 flex w-full flex-col gap-0.5">
           <div className="flex flex-col items-start -space-y-0.5">
             <h2 className="text-[22px] font-medium leading-[26px] tracking-normal text-[#222222]">
               Entire rental unit in {property.location?.city}
             </h2>
-
             <span className="text-[16px] font-normal leading-[20px] tracking-normal text-[#222222]">
               {property.guestCapacity} guests{" "}
               {property.bedrooms} bedrooms{" "}
@@ -396,9 +345,7 @@ export default function PropertyDetails() {
               {property.bathrooms} baths
             </span>
           </div>
-
           <div className="my-6 border-t border-border" />
-
           {hasValidCoordinates && property.location && (
             <LocationHighlights
               coordinates={{
@@ -414,23 +361,20 @@ export default function PropertyDetails() {
             userId={property.host?.id ?? hostProfile?.uid ?? property.hostId}
           />
         </section>
-
-        {/* Right column */}
+        {}
         <section className="flex flex-col gap-5">
           <div className="flex items-center justify-center rounded-xl bg-white p-4 shadow-[0_0_16px_rgba(0,0,0,0.08)]">
             <h3 className="text-[16px] font-medium leading-[18px] text-[#222222]">
               Add night with special offer
             </h3>
           </div>
-
           <BookingCard
             pricePerNight={property.pricePerNight}
             guestCapacity={property.guestCapacity}
           />
         </section>
       </div>
-
-      {/* Host and reservation information */}
+      {}
       <section className="mt-8 space-y-8 border-t border-border pt-6">
         <section className="space-y-2 sm:hidden">
           <BookingInfo
@@ -449,7 +393,6 @@ export default function PropertyDetails() {
             }
           />
         </section>
-
         <ReservationPanel
           propertyId={property.id}
           hostId={property.hostId}
@@ -458,8 +401,7 @@ export default function PropertyDetails() {
           paymentProvider={property.paymentProvider}
           paymentAccount={property.paymentAccount}
         />
-
-        {/* Amenity highlights */}
+        {}
         {amenityHighlights.length > 0 && (
           <div className="space-y-5">
             {amenityHighlights.map((highlight) => (
@@ -467,7 +409,6 @@ export default function PropertyDetails() {
                 <h2 className="text-base font-medium text-[#222222]">
                   {highlight.name}
                 </h2>
-
                 <p className="mt-1 text-sm text-[#6c6c6c]">
                   {highlight.description}
                 </p>
@@ -475,14 +416,12 @@ export default function PropertyDetails() {
             ))}
           </div>
         )}
-
-        {/* Property amenities */}
+        {}
         {propertyAmenities.length > 0 && (
           <div className="w-full flex flex-col gap-2 px-4 lg:px-0">
             <h2 className="text-[22px] leading-[26px] font-medium text-[#222222]">
               What this place offers
             </h2>
-
             <ul className="flex flex-wrap gap-2">
               {propertyAmenities.map((amenity) => (
                 <li

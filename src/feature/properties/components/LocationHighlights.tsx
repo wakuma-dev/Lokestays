@@ -5,7 +5,6 @@ interface LocationHighlightsProps {
   neighborhood?: string;
   city?: string;
 }
-
 const CATEGORY_LABELS: Record<string, string> = {
   attraction: "Attractions",
   nature: "Nature",
@@ -13,7 +12,6 @@ const CATEGORY_LABELS: Record<string, string> = {
   restaurant: "Restaurants",
   transportation: "Transportation",
 };
-
 export default function LocationHighlights({
   coordinates,
   neighborhood,
@@ -30,7 +28,6 @@ export default function LocationHighlights({
     coordinates,
     radiusMeters: 2000,
   });
-
   if (isPending) {
     return (
       <section className="mt-8 space-y-4" aria-live="polite">
@@ -41,22 +38,18 @@ export default function LocationHighlights({
       </section>
     );
   }
-
   if (isError) {
     return (
       <section className="mt-8 space-y-3">
         <h2 className="text-xl font-semibold">What's nearby</h2>
-
         <p className="text-sm text-muted-foreground">
           We couldn't load nearby places.
         </p>
-
         <p role="status" className="text-sm text-muted-foreground">
           {error instanceof Error
             ? error.message
             : "The location service is unavailable."}
         </p>
-
         <button
           type="button"
           onClick={() => void refetch()}
@@ -68,7 +61,6 @@ export default function LocationHighlights({
       </section>
     );
   }
-
   const places = data?.places.slice(0, 5) ?? [];
   const nearbyLandmark = places[0];
   const nearbyCategories = [
@@ -88,7 +80,6 @@ export default function LocationHighlights({
   const description = nearbyLandmark
     ? `Discover ${nearbyCategories.join(", ")} around ${neighborhood?.trim() || city?.trim() || "this property"}.`
     : "Discover places and attractions around this property.";
-
   return (
     <section className="space-y-3">
       <div className="flex flex-col space-y-1.5">
@@ -99,7 +90,6 @@ export default function LocationHighlights({
           {description}
         </p>
       </div>
-
       {places.length === 0 ? (
         <p className="text-[14px] leading-[16px] font-normal tracking-normal text-[#6c6c6c]">
           No nearby places were found within 2 km.

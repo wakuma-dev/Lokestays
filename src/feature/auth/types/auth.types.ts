@@ -12,7 +12,6 @@ export interface UserSuspension {
     reason: string;
     suspendedAt: Timestamp;
     suspendedBy: string;
-
 }
 export interface UserProfile {
     uid: string;
@@ -21,9 +20,7 @@ export interface UserProfile {
     roles: AccountMode[];
     status: UserStatus;
     suspension: UserSuspension | null
-
 }
-
 export interface AuthUser extends UserProfile {
     activeMode: AccountMode;
 }

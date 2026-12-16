@@ -21,7 +21,6 @@ const contacts: ContactProps[] = [
     href: "https://www.google.com/maps/search/?api=1&query=Bole%2C+Addis+Ababa%2C+Ethiopia"
   }
 ]
-
 export default function Contacts(){
   return(
     <section aria-labelledby="core-contacts"

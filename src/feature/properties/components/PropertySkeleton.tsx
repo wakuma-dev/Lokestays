@@ -1,17 +1,14 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { destinations } from "@/feature/destinations/data/destinations";
-
 const SKELETON_COLLECTION_COUNT = 3;
 const SKELETON_PROPERTY_COUNT = 7;
-
 const propertyCardWidthClasses = `
   min-w-0 grow-0 shrink-0 snap-start
   basis-[calc(45.4545%_-_10.9091px)]
   sm:basis-[calc(25%_-_9px)]
   lg:basis-[calc(14.2857%_-_10.2857px)]
 `;
-
 function DestinationCarouselSkeleton() {
   return (
     <section className="w-full flex flex-col items-start space-y-3">
@@ -32,7 +29,6 @@ function DestinationCarouselSkeleton() {
               >
                 <Skeleton className="h-full w-full rounded-none" />
               </AspectRatio>
-            
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-3 w-full" />
             <Skeleton className="h-3 w-3/5" />
@@ -43,7 +39,6 @@ function DestinationCarouselSkeleton() {
     </section>
   );
 }
-
 function PropertyCollectionSkeleton() {
   return (
     <section className="space-y-3">
@@ -57,7 +52,6 @@ function PropertyCollectionSkeleton() {
           <Skeleton className="size-7 rounded-full" />
         </div>
       </div>
-
       <div className="w-full min-w-0 snap-x snap-mandatory overflow-x-auto overflow-y-hidden scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden scroll-pl-4 sm:scroll-pl-0">
         <div className="flex w-full gap-3 pb-3">
           <div aria-hidden="true" className="-mr-3 w-4 shrink-0 sm:w-0" />
@@ -81,7 +75,6 @@ function PropertyCollectionSkeleton() {
     </section>
   );
 }
-
 export default function PropertySkeleton() {
   return (
     <section className="flex flex-col" aria-busy="true" aria-label="Loading properties">

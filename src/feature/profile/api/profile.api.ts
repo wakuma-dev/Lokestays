@@ -27,28 +27,22 @@ export async function getUserProfile(uid: string): Promise<Profile>{
      }
      return profileData.data
 }
-
 export interface PublicHostProfile {
     uid: string;
     fullName: string;
     joinedAt: Timestamp;
 }
-
 export async function getPublicHostProfile(
     uid: string,
 ): Promise<PublicHostProfile | null> {
     if (!uid.trim()) {
         throw new Error("A valid host ID is required.");
     }
-
     const snapshot = await getDoc(doc(db, "publicHostProfiles", uid));
-
     if (!snapshot.exists()) {
         return null;
     }
-
     const data = snapshot.data();
-
     if (
         typeof data.fullName !== "string" ||
         !data.fullName.trim() ||
@@ -56,14 +50,12 @@ export async function getPublicHostProfile(
     ) {
         throw new Error("The host's public profile contains invalid data.");
     }
-
     return {
         uid: snapshot.id,
         fullName: data.fullName.trim(),
         joinedAt: data.joinedAt,
     };
 }
-
 export async function userUpdateProfile(uid: string, profileData: ProfileUpdate): Promise<void>{
     if(!uid.trim()){
         throw new Error("A valid uid is required to update the profile");
@@ -86,19 +78,16 @@ export async function userUpdateProfile(uid: string, profileData: ProfileUpdate)
     }
     const updatedFullName =
         validatedData.data.fullName ?? existingData.data.fullName;
-
     await updateDoc(userRef, {
         ...validatedData.data,
         updatedAt: serverTimestamp()
     });
-
     const publicProfileRef = doc(db, "publicHostProfiles", uid);
     const publicProfileSnapshot = await getDoc(publicProfileRef);
     const joinedAt =
         publicProfileSnapshot.data()?.joinedAt ??
         snapshot.data().createdAt ??
         serverTimestamp();
-
     await setDoc(
         publicProfileRef,
         {

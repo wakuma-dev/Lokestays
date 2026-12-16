@@ -4,13 +4,11 @@ import {
   FaXTwitter,
   FaInstagram,
 } from "react-icons/fa6";
-
 interface SocialLink {
   readonly platform: string;
   readonly href: string;
   readonly icon: ReactNode;
 }
-
 const SOCIAL_LINKS = [
   {
     platform: "Facebook",
@@ -28,10 +26,8 @@ const SOCIAL_LINKS = [
     icon: <FaInstagram aria-hidden="true" focusable="false" />,
   },
 ] satisfies readonly SocialLink[];
-
 export default function FooterBottom() {
   const currentYear = new Date().getFullYear();
-
   return (
     <div
       className="
@@ -44,7 +40,6 @@ export default function FooterBottom() {
       <p className="text-[15px] leading-[20px] tracking-normal font-normal text-[#222222]">
         © {currentYear} Lokestays. All rights reserved.
       </p>
-
       <nav aria-label="Social media">
         <ul className="flex items-center gap-2">
           {SOCIAL_LINKS.map(({ platform, href, icon }) => (
@@ -73,4 +68,3 @@ export default function FooterBottom() {
     </div>
   );
 }
-

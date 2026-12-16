@@ -77,7 +77,6 @@ const TERMS_SECTIONS: readonly TermsSection[] = [
         id: "third-party-services",
         title: "11. Third Party Services and Links",
         content: [ "Lokestays may rely on third-party services to support functions such as authentication, hosting, image delivery, communications, or payment processing.", "External websites and services may have their own terms, privacy policies, and security practices.", "We are not responsible for third-party services beyond the responsibilities imposed on us by applicable law.", "A link to an external service does not necessarily constitute an endorsement or guarantee of that service.", ]
-    
     },{
         id: "privacy",
         title: "12. Privacy",
@@ -117,7 +116,6 @@ const TERMS_SECTIONS: readonly TermsSection[] = [
     content: [ "If you have questions about these Terms, a property listing, account access, or the operation of Lokestays, please contact the Lokestays team through its official support channel.", "Before publishing this page, provide a real contact email address or another reliable contact method that you actively monitor.", ]
 }
 ] as const;
-
 const BreadCrumb = memo(() => (
  <nav aria-label="Bread crumb"
       className="mt-4">
@@ -172,7 +170,6 @@ const TableOfContents = memo(({sections, activeId}: TableOfContentsProps) => (
                         {section.title}
                       </a>
             </li>
-               
          )
         })}
     </ol>
@@ -229,7 +226,6 @@ function useActiveSection(ids: readonly string[]){
         const observer = new IntersectionObserver((entries) => {
             for(const entry of entries){
             if(entry.isIntersecting) setActiveId(entry.target.id);
-
             }
         },{ rootMargin: "-25% 0px -70% 0px", threshold: 0 }
     );

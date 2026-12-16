@@ -9,12 +9,10 @@ import {
 } from "../mutations/wishlistMutations";
 import { useWishlistQuery } from "../queries/wishlistQueries";
 import { useAuthStore } from "@/feature/auth";
-
 interface WishlistProps {
     propertyId: string;
     className?: string;
 }
-
 export default function WishlistButton({ propertyId, className }: WishlistProps){
     const user = useAuthStore((state) => state.user);
     const navigate = useNavigate();
@@ -23,7 +21,6 @@ export default function WishlistButton({ propertyId, className }: WishlistProps)
     const { add } = useToast();
     const addMutation = useAddWishlistMutation(user?.uid ?? "");
     const removeMutation = useRemoveWishlistMutation(user?.uid ?? "");
-
     async function handleWishlistClick(){
         if(!user){
             navigate({
@@ -31,7 +28,6 @@ export default function WishlistButton({ propertyId, className }: WishlistProps)
             });
             return;
         }
-
         try {
             if(isWishlisted){
                 await removeMutation.mutateAsync({ propertyId });
@@ -57,7 +53,6 @@ export default function WishlistButton({ propertyId, className }: WishlistProps)
             });
         }
     }
-
     return(
     <Button variant="outline"
             type="button"

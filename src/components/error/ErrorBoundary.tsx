@@ -1,6 +1,5 @@
 import { type ReactNode, type ErrorInfo, Component } from "react";
 import { ErrorFallback } from "./ErrorFallback";
-
 interface ErrorFallbackRenderProps {
     error: Error;
     reset: () => void;
@@ -9,7 +8,6 @@ interface ErrorBoundaryProps {
     children: ReactNode;
     fallback?: (props: ErrorFallbackRenderProps) => ReactNode;
     onError?: (error: Error, errorInfo: ErrorInfo) => void;
-
 }
 interface ErrorBoundaryState {
     hasError: boolean;
@@ -29,7 +27,6 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
     private resetErrorBoundary = (): void => {
         this.setState({hasError: false, error: null});
-
     }
     public override render(): ReactNode {
         if(!this.state.hasError){

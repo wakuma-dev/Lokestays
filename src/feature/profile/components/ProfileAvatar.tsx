@@ -8,25 +8,16 @@ import { Button } from "@/components/ui/button";
 const GUEST_AVATAR_BG = "#EBEBEB";
 const GUEST_AVATAR_TEXT = "#000000";
 const INITIALS_AVATAR_TEXT = "#FFFFFF";
-
 interface ProfileAvatarProps {
   fullName: string;
   userId?: string;
 }
-
 interface AvatarVisualState {
   initials: string;
   hasInitials: boolean;
   backgroundColor: string;
   textColor: string;
 }
-
-/**
- * Extracts up to two uppercase initials from a trimmed name string.
- * Time: O(n) in length of `fullName` (bounded by token scan) | Space: O(k) where k <= 2.
- * Trade-off: Uses `charAt(0)` rather than `Array.from` / grapheme segmentation; avoids regex
- * overhead on short names, though surrogate-pair emoji/scripts would take the high surrogate.
- */
 function extractInitials(trimmedName: string): string {
   if (!trimmedName) {
     return "";
@@ -37,12 +28,6 @@ function extractInitials(trimmedName: string): string {
     .map((part) => part.charAt(0).toUpperCase())
     .join("");
 }
-
-/**
- * Renders a circular profile avatar button that navigates to `/profile` when authenticated
- * or `/login` otherwise. Displays initials on a deterministic color when available, or a
- * `UserRound` icon on a `#EBEBEB` background with black (`#000000`) foreground when absent.
- */
 export default function ProfileAvatar({
   fullName,
   userId,
@@ -50,8 +35,6 @@ export default function ProfileAvatar({
   const navigate = useNavigate();
   const authUser = useAuthStore((state) => state.user);
   const authLoading = useAuthStore((state) => state.loading);
-
-  // Guard navigation while auth state is resolving to prevent premature redirect to `/login`.
   const handleClick = useCallback(() => {
     if (authLoading) {
       return;
@@ -59,14 +42,11 @@ export default function ProfileAvatar({
     const targetRoute = authUser ? "/profile" : "/login";
     void navigate({ to: targetRoute });
   }, [authLoading, authUser, navigate]);
-
-  // Memoize visual tokens so parent re-renders with unchanged identity props do not recompute.
   const visualState = useMemo<AvatarVisualState>(() => {
     const cleanName = fullName.trim();
     const cleanUserId = userId?.trim();
     const initials = extractInitials(cleanName);
     const hasInitials = initials.length > 0;
-
     if (!hasInitials) {
       return {
         initials: "",
@@ -75,7 +55,6 @@ export default function ProfileAvatar({
         textColor: GUEST_AVATAR_TEXT,
       };
     }
-
     const seed = cleanUserId || cleanName;
     return {
       initials,
@@ -84,11 +63,9 @@ export default function ProfileAvatar({
       textColor: INITIALS_AVATAR_TEXT,
     };
   }, [fullName, userId]);
-
   const ariaLabel = fullName.trim()
     ? `Go to ${fullName.trim()}'s profile`
     : "Go to profile";
-
   return (
     <Button
       type="button"

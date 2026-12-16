@@ -13,17 +13,14 @@ import {
     getWishlistQueryKey,
     WISHLIST_QUERY_KEY,
 } from "../queries/wishlistQueries";
-
 type WishlistCache = Array<Wishlist | OptimisticWishlist>;
 type WishlistContext = {
     previousWishlist: WishlistCache | undefined;
 };
-
 export function useAddWishlistMutation(userId: string){
     const queryClient = useQueryClient();
     const normalizedUserId = userId.trim();
     const wishlistQueryKey = getWishlistQueryKey(normalizedUserId);
-
     return useMutation<Wishlist, Error, CreateWishlistInput, WishlistContext>({
         mutationKey: [...WISHLIST_QUERY_KEY, "add"],
         mutationFn: async (input) => {
@@ -36,12 +33,10 @@ export function useAddWishlistMutation(userId: string){
             await queryClient.cancelQueries({
                 queryKey: wishlistQueryKey,
             });
-
             const previousWishlist =
                 queryClient.getQueryData<WishlistCache>(
                     wishlistQueryKey,
                 );
-
             queryClient.setQueryData<WishlistCache>(
                 wishlistQueryKey,
                 (old) => [
@@ -56,7 +51,6 @@ export function useAddWishlistMutation(userId: string){
                     },
                 ],
             );
-
             return { previousWishlist };
         },
         onError: (_error, _input, context) => {
@@ -82,12 +76,10 @@ export function useAddWishlistMutation(userId: string){
         },
     });
 }
-
 export function useRemoveWishlistMutation(userId: string){
     const queryClient = useQueryClient();
     const normalizedUserId = userId.trim();
     const wishlistQueryKey = getWishlistQueryKey(normalizedUserId);
-
     return useMutation<void, Error, WishlistPropertyIdParams, WishlistContext>({
         mutationKey: [...WISHLIST_QUERY_KEY, "remove"],
         mutationFn: async (input) => {
@@ -100,12 +92,10 @@ export function useRemoveWishlistMutation(userId: string){
             await queryClient.cancelQueries({
                 queryKey: wishlistQueryKey,
             });
-
             const previousWishlist =
                 queryClient.getQueryData<WishlistCache>(
                     wishlistQueryKey,
                 );
-
             queryClient.setQueryData<WishlistCache>(
                 wishlistQueryKey,
                 (old) =>
@@ -113,7 +103,6 @@ export function useRemoveWishlistMutation(userId: string){
                         (wishlist) => wishlist.propertyId !== input.propertyId,
                     ),
             );
-
             return { previousWishlist };
         },
         onError: (_error, _input, context) => {

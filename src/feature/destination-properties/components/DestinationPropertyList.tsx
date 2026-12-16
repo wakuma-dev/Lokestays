@@ -3,5 +3,4 @@ const DestinationPropertyList = () => {
     <div>DestinationPropertyList</div>
   )
 }
-
 export default DestinationPropertyList

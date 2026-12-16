@@ -11,7 +11,6 @@ export const wishlistSchema = z.object({
 export const wishlistPropertyIdsSchema = z
   .array(z.string().trim().min(1).max(150))
   .max(100);
-
 export const wishlistCollectionSchema = z.array(wishlistSchema);
 export const createWishlistSchema = z.object({
   propertyId: z.string().trim().min(1).max(150),

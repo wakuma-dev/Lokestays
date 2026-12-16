@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-
 import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/feature/auth";
 import {
@@ -11,7 +10,6 @@ import {
   updateReservationRequestStatus,
   type ReservationRequestRecord,
 } from "@/feature/properties/api/reservation.api";
-
 const PAYMENT_METHODS: Record<
   string,
   { label: string; accountLabel: string; inputType: "tel" | "text" }
@@ -47,7 +45,6 @@ const PAYMENT_METHODS: Record<
     inputType: "text",
   },
 };
-
 interface ReservationPanelProps {
   propertyId: string;
   hostId: string;
@@ -56,12 +53,10 @@ interface ReservationPanelProps {
   paymentProvider?: string | null;
   paymentAccount?: string | null;
 }
-
 interface ReservationDates {
   checkIn: string;
   checkOut: string;
 }
-
 function getTodayDate(): string {
   const now = new Date();
   const localDate = new Date(
@@ -69,21 +64,17 @@ function getTodayDate(): string {
   );
   return localDate.toISOString().slice(0, 10);
 }
-
 function getDayAfter(date: string): string {
   const [year, month, day] = date.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, day + 1))
     .toISOString()
     .slice(0, 10);
 }
-
 function readSavedDates(propertyId: string): ReservationDates {
   try {
     const saved = sessionStorage.getItem("lokestays-reservation-draft");
-
     if (saved) {
       const parsed: unknown = JSON.parse(saved);
-
       if (
         typeof parsed === "object" &&
         parsed !== null &&
@@ -103,24 +94,19 @@ function readSavedDates(propertyId: string): ReservationDates {
   } catch (error: unknown) {
     console.error("Could not restore the reservation dates:", error);
   }
-
   return { checkIn: "", checkOut: "" };
 }
-
 function getNightCount({ checkIn, checkOut }: ReservationDates): number {
   if (!checkIn || !checkOut) {
     return 0;
   }
-
   const [startYear, startMonth, startDay] = checkIn.split("-").map(Number);
   const [endYear, endMonth, endDay] = checkOut.split("-").map(Number);
   const start = Date.UTC(startYear, startMonth - 1, startDay);
   const end = Date.UTC(endYear, endMonth - 1, endDay);
   const nights = (end - start) / 86_400_000;
-
   return Number.isInteger(nights) && nights > 0 ? nights : 0;
 }
-
 export default function ReservationPanel({
   propertyId,
   hostId,
@@ -152,7 +138,6 @@ export default function ReservationPanel({
     staleTime: 1000 * 30,
     refetchInterval: 1000 * 30,
   });
-
   const paymentMethod = paymentProvider
     ? PAYMENT_METHODS[paymentProvider]
     : undefined;
@@ -165,7 +150,6 @@ export default function ReservationPanel({
     hostRequestsQuery.data?.filter(
       (request) => request.propertyId === propertyId,
     ) ?? [];
-
   function updateDates(nextDates: ReservationDates) {
     setDates(nextDates);
     setErrorMessage("");
@@ -174,15 +158,12 @@ export default function ReservationPanel({
       JSON.stringify({ propertyId, ...nextDates }),
     );
   }
-
   async function handleReserve() {
     setErrorMessage("");
     setSuccessMessage("");
-
     if (authLoading) {
       return;
     }
-
     if (!user) {
       sessionStorage.setItem(
         "lokestays-reservation-draft",
@@ -196,46 +177,37 @@ export default function ReservationPanel({
       });
       return;
     }
-
     if (nights < 1) {
       setErrorMessage("Choose a check-in and a later check-out date.");
       return;
     }
-
     if (dates.checkIn < getTodayDate()) {
       setErrorMessage("Check-in must be today or a future date.");
       return;
     }
-
     if (guestCount > guestCapacity) {
       setErrorMessage(`This place can host up to ${guestCapacity} guests.`);
       return;
     }
-
     if (!paymentMethod || !paymentAccount?.trim()) {
       setErrorMessage(
         "The host has not added a payment method for this property yet.",
       );
       return;
     }
-
     setShowPaymentDetails(true);
   }
-
   async function handlePaymentProofSubmit() {
     if (!user || !paymentMethod || !paymentProvider || !paymentAccount) {
       setErrorMessage("Your reservation details could not be verified.");
       return;
     }
-
     if (!paymentProof) {
       setErrorMessage("Upload a screenshot of your payment first.");
       return;
     }
-
     setIsSubmitting(true);
     setErrorMessage("");
-
     try {
       await createReservationRequest({
         propertyId,
@@ -249,7 +221,6 @@ export default function ReservationPanel({
         paymentAccount,
         paymentProof,
       });
-
       sessionStorage.removeItem("lokestays-reservation-draft");
       setSuccessMessage(
         "Your payment screenshot was submitted. The host must verify it and confirm your stay.",
@@ -267,10 +238,8 @@ export default function ReservationPanel({
       setIsSubmitting(false);
     }
   }
-
   async function handleShowProof(request: ReservationRequestRecord) {
     setHostActionError("");
-
     try {
       const url = await getReservationPaymentProofUrl(
         request.paymentProofPath,
@@ -285,14 +254,12 @@ export default function ReservationPanel({
       );
     }
   }
-
   async function handleHostDecision(
     requestId: string,
     status: "confirmed" | "declined",
   ) {
     setReviewingRequestId(requestId);
     setHostActionError("");
-
     try {
       await updateReservationRequestStatus(requestId, status);
       await queryClient.invalidateQueries({
@@ -309,7 +276,6 @@ export default function ReservationPanel({
       setReviewingRequestId("");
     }
   }
-
   return (
     <section className="space-y-4 rounded-xl border border-border p-5">
       {user?.uid === hostId ? (
@@ -320,7 +286,6 @@ export default function ReservationPanel({
               Review the payment screenshot before confirming a stay.
             </p>
           </div>
-
           {hostRequestsQuery.isPending && (
             <p className="text-sm text-muted-foreground">
               Loading reservation requests...
@@ -339,7 +304,6 @@ export default function ReservationPanel({
                 There are no reservation requests for this property yet.
               </p>
             )}
-
           {hostRequests.map((request) => (
             <article
               key={request.id}
@@ -363,7 +327,6 @@ export default function ReservationPanel({
                   {request.status.replaceAll("_", " ")}
                 </p>
               </div>
-
               {proofUrls[request.id] ? (
                 <img
                   src={proofUrls[request.id]}
@@ -379,7 +342,6 @@ export default function ReservationPanel({
                   View payment screenshot
                 </Button>
               )}
-
               {request.status === "payment_submitted" && (
                 <div className="flex flex-wrap gap-2">
                   <Button
@@ -405,7 +367,6 @@ export default function ReservationPanel({
               )}
             </article>
           ))}
-
           {hostActionError && (
             <p role="alert" className="text-sm text-destructive">
               {hostActionError}
@@ -420,7 +381,6 @@ export default function ReservationPanel({
           The host will confirm your request after checking your payment.
         </p>
       </div>
-
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="space-y-1 text-sm font-medium">
           Check-in
@@ -440,7 +400,6 @@ export default function ReservationPanel({
             className="w-full rounded-md border border-input bg-background px-3 py-2 font-normal"
           />
         </label>
-
         <label className="space-y-1 text-sm font-medium">
           Check-out
           <input
@@ -454,7 +413,6 @@ export default function ReservationPanel({
           />
         </label>
       </div>
-
       <label className="block space-y-1 text-sm font-medium">
         Guests
         <select
@@ -471,14 +429,12 @@ export default function ReservationPanel({
           )}
         </select>
       </label>
-
       {nights > 0 && (
         <p className="text-sm font-medium">
           Total for {nights} {nights === 1 ? "night" : "nights"}:{" "}
           {new Intl.NumberFormat("en-ET").format(totalAmount)} ETB
         </p>
       )}
-
       {!showPaymentDetails && !successMessage && (
         <Button
           type="button"
@@ -489,7 +445,6 @@ export default function ReservationPanel({
           {authLoading ? "Checking account..." : "Reserve"}
         </Button>
       )}
-
       {showPaymentDetails && paymentMethod && paymentAccount && (
         <div className="space-y-4 border-t border-border pt-4">
           <div>
@@ -499,7 +454,6 @@ export default function ReservationPanel({
               using {paymentMethod.label}, then upload your payment screenshot.
             </p>
           </div>
-
           <div className="rounded-md bg-muted p-3">
             <p className="text-sm text-muted-foreground">
               {paymentMethod.accountLabel}
@@ -512,7 +466,6 @@ export default function ReservationPanel({
               className="w-full bg-transparent font-medium outline-none"
             />
           </div>
-
           <label className="block space-y-1 text-sm font-medium">
             Payment screenshot
             <input
@@ -527,7 +480,6 @@ export default function ReservationPanel({
               JPG, PNG, or WebP; maximum 5 MB.
             </span>
           </label>
-
           <Button
             type="button"
             onClick={() => void handlePaymentProofSubmit()}
@@ -538,13 +490,11 @@ export default function ReservationPanel({
           </Button>
         </div>
       )}
-
       {errorMessage && (
         <p role="alert" className="text-sm text-destructive">
           {errorMessage}
         </p>
       )}
-
       {successMessage && (
         <p role="status" className="text-sm text-green-700">
           {successMessage}

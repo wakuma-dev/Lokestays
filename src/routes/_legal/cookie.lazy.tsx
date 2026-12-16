@@ -3,5 +3,3 @@ import Cookie from '@/pages/Cookie'
 export const Route = createLazyFileRoute('/_legal/cookie')({
   component: Cookie,
 })
-
-

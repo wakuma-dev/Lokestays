@@ -8,22 +8,18 @@ import {
 import { Button } from "@/components/ui/button";
 import { AlertCircle, RefreshCw } from "lucide-react";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
-
 export default function Wishlist() {
   const user = useAuthStore((state) => state.user);
-  // 1. Retrieve the user's wishlist records.
   const {
     data: wishlists = [],
     isPending: isWishlistPending,
     isError: isWishlistError,
     error: wishlistError,
   } = useWishlistQuery(user?.uid ?? "");
-   // 2. Extract property IDs.
   const propertyIds = [...new Set(wishlists.map((wishlist) => wishlist.propertyId))]
    wishlists.map(
     (wishlist) => wishlist.propertyId,
   );
-
  const wishlistCount = propertyIds.length;
   const {
     data: properties = [],
@@ -33,12 +29,9 @@ export default function Wishlist() {
     refetch,
     isFetching,
   } = useWishlistPropertiesQuery(propertyIds);
-
-
   const isPending = isWishlistPending || (
     wishlists.length > 0 && isPropertiesPending
   );
-
   const isError = isWishlistError || isPropertiesError;
   const error = wishlistError ?? propertiesError;
   if(isPending){
@@ -58,8 +51,6 @@ export default function Wishlist() {
           wishlists
         </h1>
         <div className="border-b border-border w-full" />
-   
-
         {isError && (
           <section className="min-h-[50vh] flex flex-col items-center justify-center gap-2.5">
           <AlertCircle className="size-10 text-destructive" />
@@ -86,7 +77,6 @@ export default function Wishlist() {
           </div>
           </section>
         )}
-
         {!isPending && !isError && properties.length === 0 && (
           <section className="min-h-[50vh] flex flex-col items-center justify-center gap-2.5">
             <AlertCircle className="size-10 text-muted-foreground" />
@@ -100,7 +90,6 @@ export default function Wishlist() {
           </div>
           </section>
         )}
-
         {!isPending && !isError && properties.length > 0 && (
           <div className="mt-3 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-3 lg:gap-4">
             {properties.map((property) => {

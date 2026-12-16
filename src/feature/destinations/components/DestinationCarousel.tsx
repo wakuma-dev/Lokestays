@@ -16,7 +16,6 @@ export default function DestinationCarousel(){
             container.scrollLeft + container.clientWidth < container.scrollWidth - 1,
         );
     }, []);
-
     useEffect(() => {
         const container = containerRef.current;
         if(!container) return;
@@ -25,7 +24,6 @@ export default function DestinationCarousel(){
         resizeObserver.observe(container);
         return () => resizeObserver.disconnect();
     }, [updateScrollState]);
-
     const handleScroll = (direction: "left" | "right") => {
         const container = containerRef.current;
         const firstItem = container?.firstElementChild;
@@ -84,11 +82,9 @@ export default function DestinationCarousel(){
               />
               </AspectRatio>
             </div>
-
             <h3 className="text-[14px] leading-[20px] font-normal tracking-tight text-[#222222]">
               {destination.name}
             </h3>
-
             <p className="line-clamp-2 text-[12px] leading-[16px] font-normal text-[#6c6c6c]">
               {destination.description}
             </p>

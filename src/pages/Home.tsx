@@ -9,51 +9,40 @@ import {
 } from "@/feature/properties";
 import DestinationCarousel from "@/feature/destinations/components/DestinationCarousel";
 import RecentlyViewed from "@/feature/recently-viewed/components/RecentlyViewed";
-
 const PROPERTY_GRID_ROWS_PER_BATCH = 5;
-
 const PROPERTY_GRID_BREAKPOINTS = [
   { mediaQuery: "(min-width: 64rem)", columns: 7 },
   { mediaQuery: "(min-width: 48rem)", columns: 4 },
   { mediaQuery: "(min-width: 40rem)", columns: 3 },
 ] as const;
-
 function getPropertiesPageSize(): number {
   if (typeof window === "undefined") {
     return 2 * PROPERTY_GRID_ROWS_PER_BATCH;
   }
-
   const breakpoint = PROPERTY_GRID_BREAKPOINTS.find(({ mediaQuery }) =>
     window.matchMedia(mediaQuery).matches,
   );
   const columns = breakpoint?.columns ?? 2;
-
   return columns * PROPERTY_GRID_ROWS_PER_BATCH;
 }
-
 function useResponsivePropertiesPageSize(): number {
   const [pageSize, setPageSize] = useState(getPropertiesPageSize);
-
   useEffect(() => {
     const mediaQueries = PROPERTY_GRID_BREAKPOINTS.map(({ mediaQuery }) =>
       window.matchMedia(mediaQuery),
     );
     const updatePageSize = () => setPageSize(getPropertiesPageSize());
-
     mediaQueries.forEach((mediaQuery) =>
       mediaQuery.addEventListener("change", updatePageSize),
     );
-
     return () => {
       mediaQueries.forEach((mediaQuery) =>
         mediaQuery.removeEventListener("change", updatePageSize),
       );
     };
   }, []);
-
   return pageSize;
 }
-
 export default function Home() {
   const paginationSentinelRef = useRef<HTMLDivElement>(null);
   const pageSize = useResponsivePropertiesPageSize();
@@ -69,33 +58,24 @@ export default function Home() {
     fetchNextPage,
     isFetchingNextPage,
   } = usePropertiesQuery(pageSize);
-
   const properties = data?.pages.flatMap((page) => page.properties) ?? [];
-
   const loadNextPage = useCallback(() => {
     if (!hasNextPage || isFetchingNextPage) return;
-
     void fetchNextPage({ cancelRefetch: false });
   }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
-
   useEffect(() => {
     const handleScroll = () => {
       const sentinel = paginationSentinelRef.current;
-
       if (!sentinel || window.scrollY === 0) return;
-
       if (sentinel.getBoundingClientRect().top <= window.innerHeight + 240) {
         loadNextPage();
       }
     };
-
     window.addEventListener("scroll", handleScroll, { passive: true });
-
     return () => {
       window.removeEventListener("scroll", handleScroll);
     };
   }, [loadNextPage]);
-
   return (
     <main className="h-auto min-h-screen w-full bg-white max-w-[1600px] mx-auto px-0 py-4 sm:px-6 md:px-8 lg:px-12 text-black pt-18 sm:pt-52 md:pt-56">
       <Helmet>
@@ -108,7 +88,6 @@ export default function Home() {
       {isPending && (
         <PropertySkeleton />
       )}
-      
       {isError && properties.length === 0 && (
         <main className="p-4 bg-[#ffffff] min-w-0 text-black text-center">
           <section className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
@@ -131,7 +110,6 @@ export default function Home() {
           </section>
          </main>
       )}
-
       {!isPending && !isError && properties.length === 0 && (
         <main className="p-4 bg-[#ffffff] min-w-0 text-black text-center">
           <section className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
@@ -145,7 +123,6 @@ export default function Home() {
           </section>
         </main>
       )}
-
       {!isPending && properties.length > 0 && (
         <section className="flex flex-col">
           <RecentlyViewed />
@@ -155,7 +132,6 @@ export default function Home() {
             properties={properties}
             onSelectProperty={() => undefined}
           />
-
           {hasNextPage && (
             <div
               ref={paginationSentinelRef}

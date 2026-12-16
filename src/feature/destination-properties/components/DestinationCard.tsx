@@ -7,7 +7,6 @@ import { WishlistButton } from "@/feature/wishlist";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Properties } from "@/feature/properties/types/properties.types";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
-
 interface DestinationCardProps {
   property: Properties;
   isGuestFavorite?: boolean;
@@ -17,7 +16,6 @@ interface DestinationCardProps {
   nights?: number;
   hasFreeCancellation?: boolean;
 }
-
 export default function DestinationCard({
   property,
   isGuestFavorite = false,
@@ -28,45 +26,34 @@ export default function DestinationCard({
   hasFreeCancellation = false,
 }: DestinationCardProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-
   const photos = useMemo(
     () => [...property.photos].sort((a, b) => a.position - b.position),
     [property.photos],
   );
-
   const hasMultiplePhotos = photos.length > 1;
   const activePhoto = photos[activeIndex];
-
   const showNextPhoto = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
-
     setActiveIndex((previous) => (previous + 1) % photos.length);
   };
-
   const showPreviousPhoto = (event: MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
-
     setActiveIndex(
       (previous) => (previous - 1 + photos.length) % photos.length,
     );
   };
-
   const formattedPrice = new Intl.NumberFormat("en-ET").format(
     property.pricePerNight,
   );
-
   const city = property.location?.city ?? "Ethiopia";
-
   const title = `${property.structure || "Property"} in ${city}`;
-
   const formattedRating =
     typeof rating === "number" ? rating.toFixed(2) : null;
-
   return (
     <article className="group min-w-0 w-full">
-      {/* Property image */}
+      {}
       <div className="relative w-full">
         <Link
           to="/properties/$propertyId"
@@ -93,18 +80,16 @@ export default function DestinationCard({
             )}
           </AspectRatio>
         </Link>
-
-        {/* Guest favorite badge */}
+        {}
         {isGuestFavorite && (
           <Badge className="pointer-events-none absolute left-3 top-3 z-10 h-auto rounded-full border-0 bg-white px-4 py-2 text-[14px] font-semibold text-[#222222] shadow-sm hover:bg-white">
             Guest favorite
           </Badge>
         )}
-
         <div className="absolute inset-x-2 top-2 z-10 flex items-center justify-end">
           <WishlistButton propertyId={property.id} />
         </div>
-        {/* Image navigation */}
+        {}
         {hasMultiplePhotos && (
           <>
             {activeIndex > 0 && (
@@ -119,7 +104,6 @@ export default function DestinationCard({
                 <ChevronLeft className="size-5" />
               </Button>
             )}
-
             <Button
               type="button"
               size="icon"
@@ -130,8 +114,7 @@ export default function DestinationCard({
             >
               <ChevronRight className="size-5" />
             </Button>
-
-            {/* Image indicators */}
+            {}
             <div className="pointer-events-none absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-[7px]">
               {photos.map((photo, index) => (
                 <span
@@ -147,15 +130,13 @@ export default function DestinationCard({
           </>
         )}
       </div>
-
-      {/* Property information */}
+      {}
       <div className="space-y-0.5 px-1 pt-3">
-        {/* Title and rating */}
+        {}
         <div className="flex min-w-0 items-center justify-between gap-2">
           <h3 className="truncate text-[16px] font-semibold leading-[21px] text-[#222222]">
             {title}
           </h3>
-
           {formattedRating !== null && (
             <div className="flex shrink-0 items-center gap-1 text-[14px] text-[#222222]">
               <span aria-hidden="true">★</span>
@@ -166,30 +147,26 @@ export default function DestinationCard({
             </div>
           )}
         </div>
-
-        {/* Address */}
+        {}
         {property.location?.address && (
           <p className="truncate text-[16px] leading-[21px] text-[#717171]">
             {property.location.address}
           </p>
         )}
-
-        {/* Bedroom information */}
+        {}
         <p className="text-[16px] leading-[21px] text-[#717171]">
           {property.bedrooms} bedroom
           {property.bedrooms !== 1 ? "s" : ""} · {property.beds}{" "}
           {property.beds === 1 ? "bed" : "beds"} · {property.bathrooms}{" "}
           {property.bathrooms === 1 ? "bath" : "baths"}
         </p>
-
-        {/* Date */}
+        {}
         {dateLabel && (
           <p className="pt-0.5 text-[16px] leading-[21px] text-[#717171]">
             {dateLabel}
           </p>
         )}
-
-        {/* Price */}
+        {}
         <p className="pt-1 text-[16px] leading-[21px] text-[#222222]">
           <span className="font-semibold">ETB {formattedPrice}</span>
           {nights && nights > 0 && (
@@ -200,8 +177,7 @@ export default function DestinationCard({
           )}
           {!nights && <span className="font-normal"> / night</span>}
         </p>
-
-        {/* Cancellation */}
+        {}
         {hasFreeCancellation && (
           <p className="pt-1 text-[14px] leading-[19px] text-[#717171]">
             Free cancellation

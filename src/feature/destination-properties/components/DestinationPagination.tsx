@@ -7,14 +7,12 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-
 interface DestinationPaginationProps {
   currentPage: number;
   canGoNext: boolean;
   canGoPrevious: boolean;
   onPageChange: (page: number) => void;
 }
-
 export default function DestinationPagination({
   currentPage,
   canGoNext,
@@ -25,11 +23,9 @@ export default function DestinationPagination({
     { length: currentPage },
     (_, index) => index + 1,
   );
-
   if (currentPage === 1 && !canGoNext) {
     return null;
   }
-
   return (
     <Pagination>
       <PaginationContent>
@@ -44,7 +40,6 @@ export default function DestinationPagination({
             />
           </PaginationItem>
         )}
-
         {visiblePages.map((page) => (
           <PaginationItem key={page}>
             <PaginationLink
@@ -59,13 +54,11 @@ export default function DestinationPagination({
             </PaginationLink>
           </PaginationItem>
         ))}
-
         {canGoNext && (
           <>
             <PaginationItem>
               <PaginationEllipsis />
             </PaginationItem>
-
             <PaginationItem>
               <PaginationNext
                 href="#"

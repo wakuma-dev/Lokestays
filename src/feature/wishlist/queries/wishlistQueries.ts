@@ -1,11 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { getWishlistProperties, getWishlists} from "@/feature/wishlist"
 export const WISHLIST_QUERY_KEY = ["wishlists"] as const;
-
 export function getWishlistQueryKey(userId: string){
     return [...WISHLIST_QUERY_KEY, userId] as const;
 }
-
 export function useWishlistQuery(userId: string){
     return useQuery({
         queryKey: getWishlistQueryKey(userId),
@@ -17,7 +15,6 @@ export function useWishlistQuery(userId: string){
         gcTime: 1000 * 60 * 10,
     });
 }
-
 export const WISHLIST_PROPERTIES_QUERY_KEY = ["wishlist-properties"] as const;
 export function getWishlistPropertiesQueryKey(propertyIds: string[]) {
   return [
@@ -25,7 +22,6 @@ export function getWishlistPropertiesQueryKey(propertyIds: string[]) {
     ...[...new Set(propertyIds)].sort(),
   ] as const;
 }
-
 export function useWishlistPropertiesQuery(propertyIds: string[]) {
   const uniquePropertyIds = [...new Set(propertyIds)].sort();
   return useQuery({

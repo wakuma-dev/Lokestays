@@ -3,29 +3,22 @@ import { CircleUserRound } from "lucide-react";
 import Avatar from "react-avatar";
 import { useAuthStore } from "@/feature/auth";
 import { Button } from "../ui/button";
-
 export default function ProfileMenu() {
   const authUser = useAuthStore((state) => state.user);
   const authLoading = useAuthStore((state) => state.loading);
-
   const navigate = useNavigate();
-
   const handleClick = () => {
     if (authLoading) return;
-
     if (!authUser) {
       void navigate({ to: "/login" });
       return;
     }
-
     void navigate({ to: "/profile" });
   };
-
   const avatarIdentifier =
     authUser?.displayName?.trim() ||
     authUser?.email?.trim() ||
     "";
-
   return (
     <Button
       variant="ghost"

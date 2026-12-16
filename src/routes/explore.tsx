@@ -5,6 +5,3 @@ export const Route = createFileRoute('/explore')({
   validateSearch: searchSchema,
   component: Explore,
 });
-
-
-

@@ -14,17 +14,14 @@ import {
   ref,
   uploadBytes,
 } from "firebase/storage";
-
 import { db } from "@/lib/firebase/firestore";
 import { storage } from "@/lib/firebase/storage";
-
 const MAX_PROOF_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_PROOF_TYPES = new Set([
   "image/jpeg",
   "image/png",
   "image/webp",
 ]);
-
 export interface CreateReservationRequestInput {
   propertyId: string;
   hostId: string;
@@ -37,7 +34,6 @@ export interface CreateReservationRequestInput {
   paymentAccount: string;
   paymentProof: File;
 }
-
 export interface ReservationRequestRecord {
   id: string;
   propertyId: string;
@@ -55,7 +51,6 @@ export interface ReservationRequestRecord {
   status: "payment_submitted" | "confirmed" | "declined";
   createdAt: Date;
 }
-
 function getNightCount(checkIn: string, checkOut: string): number {
   const [checkInYear, checkInMonth, checkInDay] = checkIn
     .split("-")
@@ -67,7 +62,6 @@ function getNightCount(checkIn: string, checkOut: string): number {
   const end = Date.UTC(checkOutYear, checkOutMonth - 1, checkOutDay);
   return (end - start) / 86_400_000;
 }
-
 export async function createReservationRequest(
   input: CreateReservationRequestInput,
 ): Promise<void> {
@@ -79,42 +73,34 @@ export async function createReservationRequest(
   ) {
     throw new Error("Reservation details are incomplete.");
   }
-
   const nights = getNightCount(input.checkIn, input.checkOut);
-
   if (!Number.isInteger(nights) || nights < 1) {
     throw new Error("Choose a valid check-in and check-out date.");
   }
-
   if (!Number.isInteger(input.guestCount) || input.guestCount < 1) {
     throw new Error("Choose at least one guest.");
   }
-
   if (
     !Number.isSafeInteger(input.totalAmount) ||
     input.totalAmount < 1
   ) {
     throw new Error("The reservation total is invalid.");
   }
-
   if (!ALLOWED_PROOF_TYPES.has(input.paymentProof.type)) {
     throw new Error("Upload a JPG, PNG, or WebP payment screenshot.");
   }
-
   if (
     input.paymentProof.size < 1 ||
     input.paymentProof.size > MAX_PROOF_SIZE_BYTES
   ) {
     throw new Error("The payment screenshot must be under 5 MB.");
   }
-
   const requestId = crypto.randomUUID();
   const fileExtension = input.paymentProof.type.split("/")[1];
   const proofPath =
     `payment-proofs/${input.propertyId}/${input.guestId}/` +
     `${requestId}.${fileExtension}`;
   const proofRef = ref(storage, proofPath);
-
   await uploadBytes(proofRef, input.paymentProof, {
     contentType: input.paymentProof.type,
     customMetadata: {
@@ -123,7 +109,6 @@ export async function createReservationRequest(
       requestId,
     },
   });
-
   try {
     await setDoc(doc(collection(db, "reservationRequests"), requestId), {
       requestId,
@@ -152,28 +137,23 @@ export async function createReservationRequest(
         cleanupError,
       );
     }
-
     throw error;
   }
 }
-
 export async function getReservationRequestsForHost(
   hostId: string,
 ): Promise<ReservationRequestRecord[]> {
   if (!hostId.trim()) {
     throw new Error("A valid host ID is required.");
   }
-
   const snapshot = await getDocs(
     query(
       collection(db, "reservationRequests"),
       where("hostId", "==", hostId),
     ),
   );
-
   return snapshot.docs.map((document) => {
     const data = document.data();
-
     if (
       typeof data.propertyId !== "string" ||
       typeof data.hostId !== "string" ||
@@ -195,7 +175,6 @@ export async function getReservationRequestsForHost(
         `Reservation request ${document.id} contains invalid data.`,
       );
     }
-
     return {
       id: document.id,
       propertyId: data.propertyId,
@@ -218,17 +197,14 @@ export async function getReservationRequestsForHost(
     };
   });
 }
-
 export async function getReservationPaymentProofUrl(
   proofPath: string,
 ): Promise<string> {
   if (!proofPath.startsWith("payment-proofs/")) {
     throw new Error("Invalid payment screenshot path.");
   }
-
   return getDownloadURL(ref(storage, proofPath));
 }
-
 export async function updateReservationRequestStatus(
   requestId: string,
   status: "confirmed" | "declined",
@@ -236,7 +212,6 @@ export async function updateReservationRequestStatus(
   if (!requestId.trim()) {
     throw new Error("A valid reservation request ID is required.");
   }
-
   await updateDoc(doc(db, "reservationRequests", requestId), {
     status,
     updatedAt: serverTimestamp(),

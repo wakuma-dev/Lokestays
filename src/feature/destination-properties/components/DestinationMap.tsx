@@ -1,53 +1,41 @@
 import { useRef, useState } from "react";
 import type { RefObject } from "react";
-
 import {
   MapContainer,
   TileLayer,
   useMap,
 } from "react-leaflet";
-
 import {
   Expand,
   X,
   Plus,
   Minus,
 } from "lucide-react";
-
 import type { Properties } from "@/feature/properties/types/properties.types";
-
 import DestinationMapMarker from "./DestinationMapMarker";
 import DestinationCard from "./DestinationCard";
-
 interface DestinationMapProps {
   properties: Properties[];
 }
-
 interface MapControlsProps {
   containerRef: RefObject<HTMLDivElement | null>;
 }
-
 function MapControls({ containerRef }: MapControlsProps) {
   const map = useMap();
-
   const handleFullscreen = async () => {
     const container = containerRef.current;
-
     if (!container) return;
-
     try {
       if (document.fullscreenElement === container) {
         await document.exitFullscreen();
       } else if (!document.fullscreenElement) {
         await container.requestFullscreen();
       }
-
       requestAnimationFrame(() => map.invalidateSize());
     } catch (error) {
       console.error("Unable to toggle fullscreen:", error);
     }
   };
-
   return (
     <div className="absolute right-3 top-3 z-[1000] hidden flex-col gap-2 md:flex">
       <button
@@ -58,7 +46,6 @@ function MapControls({ containerRef }: MapControlsProps) {
       >
         <Expand className="size-5" />
       </button>
-
       <div className="overflow-hidden rounded-full bg-white shadow-md">
         <button
           type="button"
@@ -68,7 +55,6 @@ function MapControls({ containerRef }: MapControlsProps) {
         >
           <Plus className="size-5" />
         </button>
-
         <button
           type="button"
           onClick={() => map.zoomOut()}
@@ -81,15 +67,12 @@ function MapControls({ containerRef }: MapControlsProps) {
     </div>
   );
 }
-
 export default function DestinationMap({
   properties,
 }: DestinationMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-
   const [selectedProperty, setSelectedProperty] =
     useState<Properties | null>(null);
-
   const validProperties = properties.filter(
     (property) =>
       property.location !== null &&
@@ -100,7 +83,6 @@ export default function DestinationMap({
   const center: [number, number] = firstLocation
     ? [firstLocation.latitude, firstLocation.longitude]
     : [9.03, 38.74];
-
   return (
     <div
       ref={containerRef}
@@ -120,7 +102,6 @@ export default function DestinationMap({
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
         />
-
         {validProperties.map((property) => (
           <DestinationMapMarker
             key={property.id}
@@ -129,11 +110,9 @@ export default function DestinationMap({
             onSelect={setSelectedProperty}
           />
         ))}
-
         <MapControls containerRef={containerRef} />
       </MapContainer>
-
-      {/* Floating property preview */}
+      {}
       {selectedProperty && (
         <div className="absolute right-12 top-8 z-[1100] hidden w-[410px] max-w-[calc(100%-32px)] overflow-hidden rounded-2xl bg-white shadow-xl md:block">
           <button
@@ -144,7 +123,6 @@ export default function DestinationMap({
           >
             <X className="size-5" />
           </button>
-
           <DestinationCard
             property={selectedProperty}
           />

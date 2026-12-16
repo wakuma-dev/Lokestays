@@ -11,11 +11,9 @@ interface OverpassElement {
   };
   tags?: Record<string, string>;
 }
-
 interface OverpassResponse {
   elements: OverpassElement[];
 }
-
 const CATEGORY_RULES: ReadonlyArray<{
   category: PlaceCategory;
   matches: ReadonlyArray<readonly [string, string]>;
@@ -66,7 +64,6 @@ const CATEGORY_RULES: ReadonlyArray<{
     ],
   },
 ];
-
 function resolveCategory(
   tags: Record<string, string>,
 ): PlaceCategory | null {
@@ -74,15 +71,12 @@ function resolveCategory(
     const matches = rule.matches.some(
       ([key, value]) => tags[key] === value,
     );
-
     if (matches) {
       return rule.category;
     }
   }
-
   return null;
 }
-
 function resolveCoordinates(
   element: OverpassElement,
 ): Coordinates | null {
@@ -95,23 +89,19 @@ function resolveCoordinates(
       longitude: element.lon,
     };
   }
-
   if (element.center) {
     return {
       latitude: element.center.lat,
       longitude: element.center.lon,
     };
   }
-
   return null;
 }
-
 function buildQuery(
   origin: Coordinates,
   radiusMeters: number,
 ): string {
   const { latitude, longitude } = origin;
-
   return `
     [out:json][timeout:20];
     (
@@ -128,7 +118,6 @@ function buildQuery(
     out center tags;
   `;
 }
-
 export async function discoverNearbyPlaces(
   origin: Coordinates,
   radiusMeters: number,
@@ -136,7 +125,6 @@ export async function discoverNearbyPlaces(
   overpassUrl: string,
 ): Promise<NearbyPlace[]> {
   const query = buildQuery(origin, radiusMeters);
-
   const response = await fetch(overpassUrl, {
     method: "POST",
     headers: {
@@ -146,15 +134,12 @@ export async function discoverNearbyPlaces(
     body: new URLSearchParams({ data: query }),
     signal,
   });
-
   if (!response.ok) {
     throw new Error(
       `Overpass request failed with status ${response.status}`,
     );
   }
-
   const data: unknown = await response.json();
-
   if (
     typeof data !== "object" ||
     data === null ||
@@ -163,11 +148,8 @@ export async function discoverNearbyPlaces(
   ) {
     throw new Error("Invalid Overpass response");
   }
-
   const elements = (data as OverpassResponse).elements;
-
   const places: NearbyPlace[] = [];
-
   for (const element of elements) {
     if (
       typeof element.id !== "number" ||
@@ -176,23 +158,18 @@ export async function discoverNearbyPlaces(
     ) {
       continue;
     }
-
     const category = resolveCategory(element.tags);
     const coordinates = resolveCoordinates(element);
-
     if (!category || !coordinates) {
       continue;
     }
-
     const distanceMeters = calculateDistance(
       origin,
       coordinates,
     );
-
     if (distanceMeters > radiusMeters) {
       continue;
     }
-
     places.push({
       id: `${element.type}/${element.id}`,
       name: element.tags.name,
@@ -201,13 +178,10 @@ export async function discoverNearbyPlaces(
       distanceMeters: Math.round(distanceMeters),
     });
   }
-
   const uniquePlaces = new Map<string, NearbyPlace>();
-
   for (const place of places) {
     uniquePlaces.set(place.id, place);
   }
-
   return [...uniquePlaces.values()].sort(
     (first, second) =>
       first.distanceMeters - second.distanceMeters,

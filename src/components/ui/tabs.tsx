@@ -1,8 +1,6 @@
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 import { cva, type VariantProps } from "class-variance-authority"
-
 import { cn } from "@/lib/utils"
-
 function Tabs({
   className,
   orientation = "horizontal",
@@ -20,7 +18,6 @@ function Tabs({
     />
   )
 }
-
 const tabsListVariants = cva(
   "group/tabs-list flex items-center justify-center rounded-full  text-muted-foreground",
   {
@@ -35,7 +32,6 @@ const tabsListVariants = cva(
     },
   }
 )
-
 function TabsList({
   className,
   variant = "default",
@@ -50,7 +46,6 @@ function TabsList({
     />
   )
 }
-
 function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
   return (
     <TabsPrimitive.Tab
@@ -66,7 +61,6 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     />
   )
 }
-
 function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
   return (
     <TabsPrimitive.Panel
@@ -76,5 +70,4 @@ function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
     />
   )
 }
-
 export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }

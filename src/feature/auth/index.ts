@@ -5,7 +5,6 @@ export type {
   LoginDataType,
   RegisterDataType,
 } from "./schema/authSchema";
-
 export { MyInput } from "./components/FormInput";
 export { MyCheckbox } from "./components/FormCheckbox"
 export { useAuthStore } from "./store/authStore"

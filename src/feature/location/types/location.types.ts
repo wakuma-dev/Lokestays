@@ -7,7 +7,6 @@ export type LocationStatus =
   | "loading"
   | "success"
   | "error";
-
 export interface UserLocation {
   coordinates: Coordinates;
 }

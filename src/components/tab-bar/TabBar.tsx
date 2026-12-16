@@ -1,7 +1,6 @@
 import { House, Search, CircleUser, Heart } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import type { TabBarItem } from "./TabBar.types";
-
 const tabItems: readonly TabBarItem[] = [
   {
     icon: House,
@@ -24,7 +23,6 @@ const tabItems: readonly TabBarItem[] = [
     path: "/profile",
   },
 ];
-
 export default function TabBar() {
   return (
     <nav
@@ -36,7 +34,6 @@ export default function TabBar() {
       <ul className="mx-auto flex w-full max-w-screen-sm items-stretch">
         {tabItems.map((item) => {
           const Icon = item.icon;
-
           return (
             <li key={item.path} className="flex min-w-0 flex-1">
               <Link
@@ -61,7 +58,6 @@ export default function TabBar() {
                   strokeWidth={1.8}
                   aria-hidden="true"
                 />
-
                 <span className="truncate text-xs font-medium leading-4">
                   {item.label}
                 </span>

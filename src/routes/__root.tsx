@@ -10,10 +10,8 @@ export function RootLayout(){
    </ErrorBoundary>
     );
 }
-
 export const Route = createRootRouteWithContext<RouterContext>()({ 
     component: RootLayout,
     errorComponent: RouteErrorBoundary,
     notFoundComponent: NotFound
-
 });

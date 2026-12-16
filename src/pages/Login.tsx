@@ -63,43 +63,33 @@ const listingItems: ListingItem[] = [
       "Discover available homes and make your next stay a little more special.",
   },
 ];
-
 function getFirebaseLoginError(error: FirebaseError): string {
   switch (error.code) {
     case "auth/invalid-credential":
       return "Incorrect email or password.";
-
     case "auth/user-not-found":
       return "User not found.";
-
     case "auth/wrong-password":
       return "Wrong password.";
-
     case "auth/network-request-failed":
       return "Network error. Please check your connection.";
-
     case "auth/too-many-requests":
       return "Too many attempts. Try again later.";
-
     case "auth/user-disabled":
       return "This account has been disabled.";
-
     case "auth/operation-not-allowed":
       return "Email login is currently disabled.";
-
     default:
       console.error(
         "Firebase Login Error:",
         error.code,
         error.message
       );
-
       return "Something went wrong. Please try again.";
   }
 }
 const SLIDER_DURATION = 6000;
 const BORDER_RADIUS = 16;
-
 export default function Login() {
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isPaused, setIsPaused] = useState<boolean>(false);
@@ -161,7 +151,6 @@ export default function Login() {
       setLoginError("Something went wrong. Please try again");
     }
     }
-  
  }, });
  useEffect(() => {
   const element = progressBorderRef.current;
@@ -176,13 +165,11 @@ export default function Login() {
   observer.observe(element);
   return () => observer.disconnect();
   }, []);
-  
   useEffect(() => {
     if(isPaused) return;
     const timerId = setTimeout(() => {
     setCurrentIndex((prev) => (prev + 1) % listingItems.length)
     }, SLIDER_DURATION);
-
     return () => window.clearTimeout(timerId);
   }, [isPaused, currentIndex]);
   const handleNext = (): void => {
@@ -317,7 +304,6 @@ export default function Login() {
               event.preventDefault();
               event.stopPropagation();
               void form.handleSubmit();
-              
              }} className="flex flex-col space-y-2.5">
              <form.Field name="email">
               {(field) => (
@@ -337,7 +323,6 @@ export default function Login() {
                  isPasswordField
                  autoComplete={AUTO_COMPLETE.password}
                  />
-
               )}
              </form.Field>
             {loginError && (
@@ -373,11 +358,8 @@ export default function Login() {
           </CardFooter>
           <SocialLoginButton />
         </Card>
-        
         </section>
-
         </div>
    </main>
   )
 }
-  

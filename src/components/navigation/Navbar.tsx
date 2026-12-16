@@ -29,8 +29,7 @@ export default function Navbar() {
         <Logo />
         <NavActions />
       </nav>
-
-      {/* Renders ONLY if the current pathname is NOT in hideSearchPaths */}
+      {}
       {!shouldHideSearch && (
         <>
           <DesktopSearchBar />
@@ -67,4 +66,3 @@ export default function Navbar() {
     </header>
   );
 }
-               

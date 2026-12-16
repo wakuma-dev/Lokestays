@@ -3,5 +3,3 @@ import Privacy from '@/pages/Privacy'
 export const Route = createLazyFileRoute('/_legal/privacy')({
   component: Privacy,
 })
-
-

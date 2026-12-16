@@ -7,13 +7,11 @@ interface PropertyCardProps {
   property: Properties;
   onSelect?: (propertyId: string) => void;
 }
-
 const currencyFormatter = new Intl.NumberFormat("en-ET", {
   style: "currency",
   currency: "ETB",
   maximumFractionDigits: 0,
 });
-
 export default function PropertyCard({
   property,
   onSelect,
@@ -21,7 +19,6 @@ export default function PropertyCard({
   const coverPhoto = [...property.photos].sort(
     (first, second) => first.position - second.position,
   )[0];
-
   const location = property.location
     ? [
         property.location.neighborhood,
@@ -30,17 +27,14 @@ export default function PropertyCard({
         .filter(Boolean)
         .join(", ")
     : "Location unavailable";
-
   const propertyType =
     property.structure?.trim() ||
     property.privacyType?.trim() ||
     "Stay";
-
   const city = property.location?.city;
   const title = city
     ? `${propertyType} in ${city}`
     : propertyType;
-
   return (
     <article className="group w-full min-w-0">
       <div className="relative">
@@ -82,7 +76,6 @@ export default function PropertyCard({
           />
         </div>
       </div>
-
       <Link
         to="/properties/$propertyId"
         params={{ propertyId: property.id }}

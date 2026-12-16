@@ -2,7 +2,6 @@ import FooterBottom from "./FooterBottom"
 import FooterAbout from "./FooterAbout"
 import FooterLegal from "./FooterLegal"
 import Contacts from "./Contacts";
-
 export default function Footer(){
     return(
        <footer

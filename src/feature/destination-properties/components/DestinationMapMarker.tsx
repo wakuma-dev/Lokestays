@@ -1,15 +1,12 @@
 import { useMemo } from "react";
 import { Marker } from "react-leaflet";
 import { divIcon } from "leaflet";
-
 import type { Properties } from "@/feature/properties/types/properties.types";
-
 interface DestinationMapMarkerProps {
   property: Properties;
   isActive: boolean;
   onSelect: (property: Properties) => void;
 }
-
 export default function DestinationMapMarker({
   property,
   isActive,
@@ -19,7 +16,6 @@ export default function DestinationMapMarker({
     const formattedPrice = new Intl.NumberFormat("en-ET", {
       maximumFractionDigits: 0,
     }).format(property.pricePerNight);
-
     return divIcon({
       className: "destination-price-marker",
       html: `
@@ -35,9 +31,7 @@ export default function DestinationMapMarker({
       iconAnchor: [50, 19],
     });
   }, [property.pricePerNight, isActive]);
-
   if (!property.location) return null;
-
   return (
     <Marker
       position={[

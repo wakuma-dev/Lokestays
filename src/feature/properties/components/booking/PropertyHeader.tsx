@@ -1,20 +1,17 @@
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "@tanstack/react-router";
-
 interface PropertyHeaderParams {
   title: string;
   city: string;
   neighborhood?: string;
 }
-
 export default function PropertyHeader({
   title,
   city,
   neighborhood,
 }: PropertyHeaderParams) {
   const navigate = useNavigate();
-
   const handleShowAll = () => {
     navigate({
       to: "/properties/properties",
@@ -24,7 +21,6 @@ export default function PropertyHeader({
       },
     });
   };
-
   return (
     <div className="flex w-full min-w-0 items-center justify-between gap-2 px-4 sm:justify-start sm:px-0">
       <h2 className="min-w-0 truncate text-lg leading-6 font-semibold tracking-tight text-[#222222] sm:text-xl">

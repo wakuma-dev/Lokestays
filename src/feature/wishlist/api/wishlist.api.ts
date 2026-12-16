@@ -27,7 +27,6 @@ const getAuthenticatedUserId = (): string  => {
   }
   return user.uid;
 }
-
 export const getWishlists = async (): Promise<Wishlist[]> => {
     const userId = getAuthenticatedUserId();
     const wishlistRef = collection(db, WISHLIST_COLLECTION);
@@ -36,7 +35,6 @@ export const getWishlists = async (): Promise<Wishlist[]> => {
         where("userId", "==", userId)
     );
     const snapshot = await getDocs(wishlistQuery);
-  
     const wishlist = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data()
@@ -52,34 +50,28 @@ export const addWishlist = async (input: CreateWishlistInput): Promise<Wishlist>
     WISHLIST_COLLECTION,
     wishlistId,
   );
-
   return runTransaction(db, async (transaction) => {
     const snapshot = await transaction.get(wishlistRef);
-
     if (snapshot.exists()) {
       return wishlistSchema.parse({
         id: snapshot.id,
         ...snapshot.data(),
       });
     }
-
     const wishlist: Wishlist = {
       id: wishlistId,
       userId,
       propertyId: validatedInput.propertyId,
       createdAt: undefined as never,
     };
-
     transaction.set(wishlistRef, {
       userId,
       propertyId: validatedInput.propertyId,
       createdAt: serverTimestamp(),
     });
-
     return wishlist;
   });
 };
-
 export const removeWishlist = async (
   input: { propertyId: string },
 ): Promise<void> => {
@@ -91,7 +83,6 @@ export const removeWishlist = async (
     WISHLIST_COLLECTION,
     wishlistId,
   );
-
   await runTransaction(db, async (transaction) => {
     const snapshot = await transaction.get(wishlistRef);
     if (!snapshot.exists()) {
@@ -108,26 +99,19 @@ export const getWishlistProperties = async (
   propertyIds: string[],
 ): Promise<DocumentData[]> => {
   const validatedIds = wishlistPropertyIdsSchema.parse(propertyIds);
-
   if (validatedIds.length === 0) {
     return [];
   }
-
   const uniqueIds = [...new Set(validatedIds)];
   const properties: DocumentData[] = [];
-
-  // Firestore supports up to 30 IDs per `in` query.
   for (let index = 0; index < uniqueIds.length; index += 30) {
     const batchIds = uniqueIds.slice(index, index + 30);
-
     const propertiesQuery = query(
       collection(db, "propertyDrafts"),
       where(documentId(), "in", batchIds),
       where("status", "==", "approved"),
     );
-
     const snapshot = await getDocs(propertiesQuery);
-
     snapshot.forEach((propertyDoc: QueryDocumentSnapshot) => {
       properties.push({
         id: propertyDoc.id,
@@ -135,6 +119,5 @@ export const getWishlistProperties = async (
       });
     });
   }
-
   return properties;
 };

@@ -12,7 +12,6 @@ export default function ScrollToTopButton(){
             const halfwayPoint = maxScroll / 2;
             setIsVisible(maxScroll > 0 && scrollPosition >= halfwayPoint)
         }
-    
     handleScroll();
     window.addEventListener("scroll", handleScroll, {
         passive: true

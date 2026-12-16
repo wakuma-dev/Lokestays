@@ -7,10 +7,8 @@ interface CookieSection {
     title: string;
     content: string[];
 }
-
 const LAST_UPDATED = "October 13 2026";
 const LAST_UPDATED_ISO = "2026-10-13"
-
 const COOKIE_SECTIONS: CookieSection[] = [
     {
         id: "introduction",
@@ -191,7 +189,6 @@ function useActiveSection(ids: readonly string[]){
         const observer = new IntersectionObserver((entries) => {
             for(const entry of entries){
             if(entry.isIntersecting) setActiveId(entry.target.id);
-
             }
         },{ rootMargin: "-25% 0px -70% 0px", threshold: 0 }
     );
@@ -216,7 +213,6 @@ export default function Cookie(){
                 />
                 <link rel="canonical" href="/cookie" />
                 <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-                
             </Helmet>
            <div className="w-full max-w-5xl mx-auto">
             <Breadcrumb />

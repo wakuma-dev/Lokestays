@@ -1,6 +1,5 @@
 import { useRouter } from "@tanstack/react-router";
 import { ErrorFallback } from "./ErrorFallback";
-
 interface RouteErrorBoundaryProps {
     error: unknown;
     reset: () => void;

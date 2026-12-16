@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { accountModeSchema } from "./userProfileSchema";
 import { Timestamp } from "firebase/firestore";
-
 export const registerSchema = z.object({
     fullName: z.string().trim().min(1, { message: "Full name is required" }),
     email: z.string().trim().superRefine((value, ctx) => {
@@ -12,7 +11,6 @@ export const registerSchema = z.object({
             });
             return;
         }
-
         if (!z.string().email().safeParse(value).success) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
@@ -28,7 +26,6 @@ export const registerSchema = z.object({
             });
             return;
         }
-
         if (value.length < 8) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
@@ -46,7 +43,6 @@ export const registerSchema = z.object({
     message: "Password do not match",
     path: ["confirmPassword"],
 });
-
 export const loginSchema = z.object({
     email: z.string().trim().superRefine((value, ctx) => {
         if (!value) {
@@ -56,7 +52,6 @@ export const loginSchema = z.object({
             });
             return;
         }
-
         if (!z.string().email().safeParse(value).success) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
@@ -72,7 +67,6 @@ export const loginSchema = z.object({
             });
             return;
         }
-
         if (value.length < 8) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
@@ -81,6 +75,5 @@ export const loginSchema = z.object({
         }
     }),
 });
-
 export type RegisterDataType = z.infer<typeof registerSchema>;
 export type LoginDataType = z.infer<typeof loginSchema>;

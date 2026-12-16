@@ -92,5 +92,4 @@ export const destinations: Destination[] = [
   latitude: 8.98,
   longitude: 37.85,
 }
-
 ];

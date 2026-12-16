@@ -2,7 +2,6 @@ import type {
   DocumentData,
   QueryDocumentSnapshot,
 } from "firebase/firestore";
-
 import type { Properties } from "@/feature/properties/types/properties.types";
 export const DESTINATION_PAGE_SIZE = 6;
 export interface GetDestinationPropertiesParams {
@@ -10,7 +9,6 @@ export interface GetDestinationPropertiesParams {
   cursor?: QueryDocumentSnapshot<DocumentData> | null;
   pageSize?: number;
 }
-
 export interface GetDestinationPropertiesResponse {
   properties: Properties[];
   lastDocument: QueryDocumentSnapshot<DocumentData> | null;

@@ -1,13 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import type { Coordinates } from "../types/location.types";
 import { fetchNearbyPlaces } from "../api/nearby-places.api";
-
 interface UseNearbyPlacesOptions {
   coordinates: Coordinates | null;
   radiusMeters?: number;
   enabled?: boolean;
 }
-
 export function useNearbyPlaces({
   coordinates,
   radiusMeters = 2000,
@@ -24,7 +22,6 @@ export function useNearbyPlaces({
       if (!coordinates) {
         throw new Error("Location coordinates are required.");
       }
-
       return fetchNearbyPlaces(
         {
           latitude: coordinates.latitude,
@@ -45,7 +42,6 @@ export function useNearbyPlaces({
       ) {
         return false;
       }
-
       return failureCount < 2;
     },
   });

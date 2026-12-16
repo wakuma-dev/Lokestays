@@ -23,7 +23,6 @@ const handleLogin = () => {
                     !redirect.startsWith("//")
                         ? redirect
                         : "/";
-
                 await navigate({
                     to: destination,
                     replace: true,
@@ -31,7 +30,6 @@ const handleLogin = () => {
             },
         });
     };
-
     return (
         <div className="flex flex-col items-center">
             <Button

@@ -1,11 +1,9 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, History } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRecentlyViewedPropertiesQuery } from "@/feature/properties/queries/propertyQuery";
 import { useRecentlyViewed } from "../hooks/use-recently-viewed";
-
 export default function RecentlyViewed() {
   const { recentlyViewed, hasRecentlyViewed } = useRecentlyViewed();
   const {
@@ -22,7 +20,6 @@ export default function RecentlyViewed() {
       const coverPhoto = [...property.photos].sort(
         (first, second) => first.position - second.position,
       )[0];
-
       return coverPhoto
         ? [{ propertyId: property.id, url: coverPhoto.url }]
         : [];
@@ -35,11 +32,9 @@ export default function RecentlyViewed() {
   const latestPropertyTitle = latestProperty?.location?.city
     ? `${latestPropertyType} in ${latestProperty.location.city}`
     : latestPropertyType;
-
   if (!hasRecentlyViewed) {
     return null;
   }
-
   return (
     <AnimatePresence mode="wait">
       <motion.section
@@ -62,7 +57,6 @@ export default function RecentlyViewed() {
             </div>
           </div>
         )}
-
         {isError && (
           <div
             role="alert"
@@ -72,7 +66,6 @@ export default function RecentlyViewed() {
             again later.
           </div>
         )}
-
         {!isPending && !isError && latestProperty && (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -127,7 +120,6 @@ export default function RecentlyViewed() {
             </Link>
           </motion.div>
         )}
-
         {!isPending && !isError && !latestProperty && (
           <div className="mx-auto flex max-w-md items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-3 text-center">
             <History className="size-4 shrink-0 text-muted-foreground" />
