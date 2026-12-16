@@ -1,6 +1,5 @@
 import { useLocation } from "@tanstack/react-router";
 import { DesktopSearchBar, MobileSearchBar } from "@/feature/search";
-import { useSearchSubmit } from "@/feature/search/hooks/useSearchSubmit";
 import Logo from "./Logo";
 import NavActions from "./NavActions";
 import { DestinationFilters } from "@/feature/destination-properties";
@@ -22,14 +21,11 @@ export default function Navbar() {
     .join(" ");
  const shouldHideSearch = hideSearchPaths.includes(location.pathname) || isDestinationPage || isPropertyDetailsPage;
   console.log("Current Pathname:", location.pathname, "| Should Hide Search:", shouldHideSearch);
-  const { handleSubmit } = useSearchSubmit();
-
-  return (
+ return (
     <header className="fixed inset-x-0 z-50 backdrop-blur-xl bg-white sm:bg-[#fbfbfb] w-full flex flex-col gap-4 md:pt-5">
       <nav 
         aria-label="Main navigation"
-        className="hidden sm:flex items-center justify-between w-full max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12"
-      >
+        className="hidden sm:flex items-center justify-between w-full max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12">
         <Logo />
         <NavActions />
       </nav>
@@ -37,8 +33,10 @@ export default function Navbar() {
       {/* Renders ONLY if the current pathname is NOT in hideSearchPaths */}
       {!shouldHideSearch && (
         <>
-          <DesktopSearchBar onSearch={handleSubmit} />
-          <MobileSearchBar onSearch={handleSubmit} />
+          <DesktopSearchBar />
+          <div className="-mt-2 md:-mt-0 px-4 md:px-0">
+          <MobileSearchBar />
+          </div>
         </>
       )}
       {isDestinationPage && (
@@ -47,8 +45,7 @@ export default function Navbar() {
             onBack={() => window.history.back()}
             mobileSearchBar={
               <MobileSearchBar
-                onSearch={handleSubmit}
-                collapsedContent={
+                 collapsedContent={
                   <span className="min-w-0 text-center leading-tight">
                     <span className="block truncate text-[16px] font-semibold text-[#222222]">
                       Homes in {destinationName}
@@ -60,7 +57,7 @@ export default function Navbar() {
                 }
               />
             }
-          />
+          /> 
         </div>
       )}
       <div
@@ -70,3 +67,4 @@ export default function Navbar() {
     </header>
   );
 }
+               

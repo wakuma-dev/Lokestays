@@ -97,7 +97,7 @@ export default function Home() {
   }, [loadNextPage]);
 
   return (
-    <main className="h-auto min-h-screen w-full bg-white max-w-[1600px] mx-auto px-0 py-4 sm:px-6 md:px-8 lg:px-12 text-black pt-14 sm:pt-52 md:pt-56">
+    <main className="h-auto min-h-screen w-full bg-white max-w-[1600px] mx-auto px-0 py-4 sm:px-6 md:px-8 lg:px-12 text-black pt-18 sm:pt-52 md:pt-56">
       <Helmet>
         <title>Lokestays | Houses, Apartments & More</title>
         <meta
