@@ -23,9 +23,9 @@ const contacts: ContactProps[] = [
 ]
 export default function Contacts(){
   return(
-    <section aria-labelledby="core-contacts"
+    <section aria-labelledby="heading-id"
              className="flex flex-col items-start gap-3">
-             <h2 id="core-contacts" className="text-[15px] leading-[20px] tracking-normal
+             <h2 id="heading-id" className="text-[15px] leading-[20px] tracking-normal
               md:tracking-tight font-medium text-[#222222]">
                 Core Contacts
               </h2>

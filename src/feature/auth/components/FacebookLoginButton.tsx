@@ -21,7 +21,9 @@ const handleLogin = () => {
                     redirect &&
                     redirect.startsWith("/") &&
                     !redirect.startsWith("//")
-                        ? redirect
+                        ? redirect === "/"
+                            ? "/"
+                            : redirect.replace(/\/+$/, "")
                         : "/";
                 await navigate({
                     to: destination,

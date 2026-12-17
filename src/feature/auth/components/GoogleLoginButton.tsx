@@ -15,7 +15,9 @@ export function GoogleLoginButton({redirect}: GoogleLoginButtonProps) {
                     redirect &&
                     redirect.startsWith("/") &&
                     !redirect.startsWith("//")
-                        ? redirect
+                        ? redirect === "/"
+                            ? "/"
+                            : redirect.replace(/\/+$/, "")
                         : "/";
                 await navigate({
                     to: destination,
