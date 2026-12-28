@@ -15,13 +15,13 @@ import { type GetDestinationPropertiesParams,
 } from "../types/destinationProperties.types";
 const PROPERTIES_COLLECTION = "propertyDrafts";
 export async function getDestinationProperties({
-    destination,
+    cityId,
     cursor = null,
     pageSize = DESTINATION_PAGE_SIZE,
 }: GetDestinationPropertiesParams): Promise<GetDestinationPropertiesResponse> {
-    const normalizedDestination = destination.trim();
-    if(!normalizedDestination){
-     throw new Error("Destination is required");
+    const normalizedCityId = cityId.trim();
+    if(!normalizedCityId){
+     throw new Error("Destination city identity is required");
       }
     if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 100
   ) {
@@ -29,7 +29,7 @@ export async function getDestinationProperties({
   }
   const constraints = [
     where("status", "==", "approved"),
-    where("location.city", "==", normalizedDestination),
+      where("location.cityId", "==", normalizedCityId),
     orderBy("createdAt", "desc"),
     orderBy(documentId(), "desc"),
     ...(cursor ? [startAfter(cursor)] : []),

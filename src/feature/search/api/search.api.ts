@@ -11,7 +11,6 @@ import {
   type QueryConstraint,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase/firestore";
-import { getDestinationCityNames } from "../utils/destination.utils";
 export interface PropertyListing {
   id: string;
   title?: string;
@@ -22,7 +21,7 @@ export interface PropertyListing {
   photos: string[];
 }
 interface SearchPropertiesParams {
-  destination?: string;
+  cityId?: string;
   cursor?: QueryDocumentSnapshot<DocumentData>;
 }
 export interface PropertySearchPage {
@@ -82,17 +81,16 @@ function mapProperty(
   };
 }
 export async function searchProperties({
-  destination,
+  cityId,
   cursor,
 }: SearchPropertiesParams = {}): Promise<PropertySearchPage> {
-  const destinationCityNames = getDestinationCityNames(destination);
   const constraints: QueryConstraint[] = [
     where("status", "==", "approved"),
   ];
-  if (destinationCityNames.length === 1) {
-    constraints.push(where("location.city", "==", destinationCityNames[0]));
-  } else if (destinationCityNames.length > 1) {
-    constraints.push(where("location.city", "in", destinationCityNames));
+  if (cityId) {
+    constraints.push(
+      where("location.cityId", "==", cityId),
+    );
   }
   constraints.push(
     orderBy("createdAt", "desc"),

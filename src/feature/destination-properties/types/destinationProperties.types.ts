@@ -5,7 +5,7 @@ import type {
 import type { Properties } from "@/feature/properties/types/properties.types";
 export const DESTINATION_PAGE_SIZE = 6;
 export interface GetDestinationPropertiesParams {
-  destination: string;
+  cityId: string;
   cursor?: QueryDocumentSnapshot<DocumentData> | null;
   pageSize?: number;
 }

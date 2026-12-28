@@ -9,19 +9,10 @@ import { useNavigate } from "@tanstack/react-router";
 import {
   X,
   Search,
-  Navigation,
-  Landmark,
-  DoorClosed,
-  Home,
-  type LucideIcon,
 } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { Calendar } from "@/components/ui/calendar";
-interface LocationProps {
-  icon: LucideIcon;
-  title: string;
-  subTitle: string;
-}
+import { useLocationSearch } from "@/feature/property/queries/photonQueries";
 interface UserProps {
   id: "adults" | "children" | "infants" | "pets";
   title: string;
@@ -32,20 +23,6 @@ const userRanges: UserProps[] = [
   { id: "children", title: "Children", subTitle: "Ages 2-12" },
   { id: "infants", title: "Infants", subTitle: "Under 2" },
   { id: "pets", title: "Pets", subTitle: "Bringing a service animal" },
-];
-const locations: LocationProps[] = [
-  { icon: Navigation, title: "Nearby", subTitle: "Find stays around you" },
-  { icon: Landmark, title: "Addis Ababa, Ethiopia", subTitle: "The capital city" },
-  { icon: DoorClosed, title: "Bahir Dar, Ethiopia", subTitle: "Explore Lake Tana" },
-  { icon: Home, title: "Hawassa, Ethiopia", subTitle: "Relax by the lake" },
-  { icon: Home, title: "Gondar, Ethiopia", subTitle: "Discover historic castles" },
-  { icon: Home, title: "Arba Minch, Ethiopia", subTitle: "Explore beautiful lakes" },
-  { icon: Home, title: "Dire Dawa, Ethiopia", subTitle: "Discover eastern Ethiopia" },
-  { icon: Home, title: "Harar, Ethiopia", subTitle: "Explore the historic city" },
-  { icon: Home, title: "Mekelle, Ethiopia", subTitle: "Discover northern Ethiopia" },
-  { icon: Home, title: "Adama, Ethiopia", subTitle: "A relaxing city getaway" },
-  { icon: Home, title: "Bishoftu, Ethiopia", subTitle: "Enjoy beautiful crater lakes" },
-  { icon: Home, title: "Jimma, Ethiopia", subTitle: "Discover coffee country" },
 ];
 const RECENT_SEARCHES_KEY = "lokestays.recent-searches";
 type Guests = {
@@ -105,6 +82,7 @@ export default function DesktopSearchBar() {
   const [activeTab, setActiveTab] = useState("where");
   const [isOpen, setIsOpen] = useState(false);
   const [location, setLocation] = useState("");
+  const locationSearch = useLocationSearch(location);
   const containerRef = useRef<HTMLDivElement>(null);
   const [dates, setDates] = useState<DateRange | undefined>();
   const [today] = useState(() => {
@@ -191,7 +169,7 @@ export default function DesktopSearchBar() {
     <div ref={containerRef} className="relative inline-block">
       <Tabs
         value={isOpen ? activeTab : ""}
-        className="hidden min-w-[900px] mx-auto md:block">
+        className="hidden min-w-[850px] mx-auto md:block">
         <TabsList className="relative flex w-full items-center justify-between">
           <TabsTrigger
             value="where"
@@ -279,28 +257,49 @@ export default function DesktopSearchBar() {
           <>
           <TabsContent value="where" className="left-0 w-[400px]">
             <div className="location-scrollbar flex flex-col gap-1.5 h-[450px] overflow-y-auto rounded-4xl border bg-white p-4 shadow-lg">
-                {locations.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={item.title}
-                      type="button"
-                      onClick={() => {
-                        setLocation(item.title);
-                        setActiveTab("when");
-                      }}
-                      className="flex w-full items-center gap-3 rounded-md p-3 text-left hover:bg-gray-100"
-                    >
-                      <Icon size={20} />
-                      <div>
-                        <p className="font-medium">{item.title}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {item.subTitle}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
+                {locationSearch.isError && (
+                  <p className="px-3 py-2 text-sm text-destructive" role="alert">
+                    {locationSearch.error.message}
+                  </p>
+                )}
+                {locationSearch.isPending && location.trim().length >= 2 && (
+                  <p className="px-3 py-2 text-sm text-muted-foreground" aria-live="polite">
+                    Searching locations...
+                  </p>
+                )}
+                {locationSearch.data?.locations.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setLocation(item.name);
+                      setActiveTab("when");
+                    }}
+                    className="flex w-full items-center gap-3 rounded-md p-3 text-left hover:bg-gray-100"
+                  >
+                    <div>
+                      <p className="font-medium">{item.name}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {[item.district, item.city, item.country]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+                {location.trim().length >= 2 &&
+                  !locationSearch.isPending &&
+                  !locationSearch.isError &&
+                  (locationSearch.data?.locations.length ?? 0) === 0 && (
+                    <p className="px-3 py-2 text-sm text-muted-foreground">
+                      No Ethiopian locations found.
+                    </p>
+                  )}
+                {location.trim().length < 2 && (
+                  <p className="px-3 py-2 text-sm text-muted-foreground">
+                    Search for a city or neighborhood in Ethiopia.
+                  </p>
+                )}
               </div>
           </TabsContent>
             <TabsContent value="when" className="inset-x-0 w-full">

@@ -275,7 +275,7 @@ const ALLOWED_OVERPASS_HOSTS = new Set([
   "overpass-api.de",
   "ethiopia.overpass.openplaceguide.org",
 ]);
-function validateOverpassUrl(value: string): URL {
+export function validateOverpassUrl(value: string): URL {
   let url: URL;
   try {
     url = new URL(value);

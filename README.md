@@ -204,6 +204,39 @@ Start the Cloudflare Workers development environment:
 npm run dev:location
 ```
 
+The Worker serves Photon-backed autocomplete and reverse geocoding at
+`/api/location/*`; nearby-place discovery remains a separate Overpass endpoint.
+For local development, run `npm run dev:location` and `npm run dev` in separate
+terminals. Set `VITE_LOCATION_API_URL` to the deployed Worker base URL for
+production; deploy the Worker after changing its routes.
+
+Property location persistence requires a Google service account with the
+Firestore data access role. Configure these Worker secrets without committing
+them:
+
+```bash
+npx wrangler secret put FIREBASE_PROJECT_ID
+npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_EMAIL
+npx wrangler secret put FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY
+```
+
+The private key is used only by the Worker. Deploy the Firestore rules and
+indexes after configuring the Worker:
+
+```bash
+npx firebase deploy --only firestore:rules,firestore:indexes
+npx wrangler deploy
+```
+
+Legacy property documents remain readable because `cityId` and geographic
+provider fields are optional in the read schema. They are excluded from
+canonical city collections until normalized. Draft hosts must save a location
+through `PropertyLocationPicker` before submission. Approved legacy documents
+need a trusted administrative backfill; unresolved coordinates must remain
+unassigned rather than being grouped by their old city text. The current client
+does not contain a property listing form or an approved-property migration
+screen, so those integrations must be added by the host/admin application.
+
 ## Available Scripts
 
 | Command | Description |

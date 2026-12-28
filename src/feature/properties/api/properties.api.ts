@@ -11,6 +11,7 @@ import {
   documentId,
   type QueryDocumentSnapshot,
   type DocumentData,
+  type QueryConstraint,
 } from "firebase/firestore";
 import { z } from "zod";
 import { db } from "@/lib/firebase/firestore";
@@ -21,9 +22,14 @@ import {
   type Properties,
   type PropertiesWithHost,
 } from "../schema/propertiesSchema";
+import {
+  buildPropertyCityCollections,
+  type PropertyCityCollection,
+} from "../utils/propertyCollections.utils";
 const PROPERTIES_COLLECTION = "propertyDrafts";
 const PUBLIC_HOST_COLLECTION = "publicHostProfiles";
 const PAGE_SIZE = 12;
+const COLLECTIONS_PAGE_SIZE = 100;
 const recentlyViewedPropertyIdsSchema = z
   .array(z.string().trim().min(1, "Property ID is required"))
   .max(10, "Maximum 10 recently viewed properties allowed");
@@ -144,7 +150,7 @@ export async function getProperties({
       "Page size must be between 1 and 50.",
     );
   }
-  const constraints = [
+  const constraints: QueryConstraint[] = [
     where("status", "==", "approved"),
     orderBy("createdAt", "desc"),
     orderBy(documentId(), "desc"),
@@ -169,6 +175,41 @@ export async function getProperties({
     lastDocument: documents.at(-1) ?? null,
     hasMore,
   };
+}
+export async function getPropertyCollections(): Promise<
+  PropertyCityCollection[]
+> {
+  const properties: Properties[] = [];
+  let cursor: QueryDocumentSnapshot<DocumentData> | null = null;
+
+  while (true) {
+    const constraints: QueryConstraint[] = [
+      where("status", "==", "approved"),
+      orderBy(documentId(), "asc"),
+      ...(cursor ? [startAfter(cursor)] : []),
+      limit(COLLECTIONS_PAGE_SIZE),
+    ];
+    const snapshot = await getDocs(
+      query(
+        collection(db, PROPERTIES_COLLECTION),
+        ...constraints,
+      ),
+    );
+    properties.push(
+      ...snapshot.docs.map((document) =>
+        parseProperty(document.id, document.data()),
+      ),
+    );
+    if (snapshot.docs.length < COLLECTIONS_PAGE_SIZE) {
+      break;
+    }
+    cursor = snapshot.docs.at(-1) ?? null;
+    if (!cursor) {
+      break;
+    }
+  }
+
+  return buildPropertyCityCollections(properties);
 }
 export async function getRecentlyViewedProperties(propertyIds: readonly string[]): Promise<Properties[]>{
   const validatedIds = recentlyViewedPropertyIdsSchema.parse(propertyIds);

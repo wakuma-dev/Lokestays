@@ -3,6 +3,7 @@ import type {
   NearbyPlacesRequest,
 } from "./types/location.types";
 import { discoverNearbyPlaces } from "./services/overpass.service";
+import { handleLocationRequest } from "./routes/location.routes";
 const MAX_BODY_SIZE = 2_048;
 const REQUEST_TIMEOUT_MS = 25_000;
 const ALLOWED_RADIUS_MIN = 100;
@@ -194,6 +195,9 @@ export default {
     request: Request,
     env: Env,
   ): Promise<Response> {
+    if (new URL(request.url).pathname.startsWith("/api/location/")) {
+      return handleLocationRequest(request, env);
+    }
     return handleRequest(request, env);
   },
 };

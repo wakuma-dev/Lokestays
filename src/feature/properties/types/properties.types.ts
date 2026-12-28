@@ -17,6 +17,15 @@ export interface Properties {
     address: string;
     city: string;
     neighborhood: string;
+    cityId?: string;
+    country?: string;
+    countryCode?: string;
+    district?: string | null;
+    region?: string | null;
+    geographicProvider?: "openstreetmap";
+    cityAreaId?: number;
+    featureOsmType?: "N" | "W" | "R" | null;
+    featureOsmId?: number | null;
   } | null;
   guestCapacity: number;
   bedrooms: number;

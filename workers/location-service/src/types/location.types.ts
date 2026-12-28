@@ -42,5 +42,9 @@ export interface OverpassResponse {
 }
 export interface Env {
   OVERPASS_URL: string;
+  PHOTON_URL: string;
   ALLOWED_ORIGINS: string;
+  FIREBASE_PROJECT_ID: string;
+  FIREBASE_SERVICE_ACCOUNT_EMAIL: string;
+  FIREBASE_SERVICE_ACCOUNT_PRIVATE_KEY: string;
 }

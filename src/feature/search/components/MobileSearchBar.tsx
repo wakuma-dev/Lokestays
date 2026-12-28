@@ -1,27 +1,14 @@
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Search, X, Navigation, Landmark, DoorClosed, Home } from "lucide-react";
+import { Search, X } from "lucide-react";
 import type { DateRange } from "react-day-picker";
 import { Calendar } from "@/components/ui/calendar";
-interface LocationProps {
-  icon: typeof Navigation;
-  title: string;
-  subTitle: string;
-}
+import { useLocationSearch } from "@/feature/property/queries/photonQueries";
 interface UserProps {
   id: "adults" | "children" | "infants" | "pets";
   title: string;
   subTitle: string;
 }
-const locations: LocationProps[] = [
-  { icon: Navigation, title: "Nearby", subTitle: "Find stays around you" },
-  { icon: Landmark, title: "Addis Ababa, Ethiopia", subTitle: "The capital city" },
-  { icon: DoorClosed, title: "Bahir Dar, Ethiopia", subTitle: "Explore Lake Tana" },
-  { icon: Home, title: "Hawassa, Ethiopia", subTitle: "Relax by the lake" },
-  { icon: Home, title: "Gondar, Ethiopia", subTitle: "Discover historic castles" },
-  { icon: Home, title: "Arba Minch, Ethiopia", subTitle: "Explore beautiful lakes" },
-  { icon: Home, title: "Dire Dawa, Ethiopia", subTitle: "Discover eastern Ethiopia" }
-];
 const userRanges: UserProps[] = [
   { id: "adults", title: "Adults", subTitle: "Ages 13 or above" },
   { id: "children", title: "Children", subTitle: "Ages 2-12" },
@@ -44,6 +31,7 @@ export default function MobileSearchBar({
     const [activeTab, setActiveTab] = useState("where");
     const [isOpen, setIsOpen] = useState(false);
     const [location, setLocation] = useState("");
+    const locationSearch = useLocationSearch(location);
     const [dates, setDates] = useState<DateRange | undefined>();
      const [guests, setGuests] = useState<Guests>({
       adults: 0,
@@ -178,31 +166,45 @@ export default function MobileSearchBar({
               </div>
               {}
               <div className="flex flex-col gap-2">
-                {locations.map((item) => {
-                  const Icon = item.icon;
-                  return (
+                {locationSearch.isError && (
+                  <p className="px-3 py-2 text-sm text-destructive" role="alert">
+                    {locationSearch.error.message}
+                  </p>
+                )}
+                {locationSearch.isPending && location.trim().length >= 2 && (
+                  <p className="px-3 py-2 text-sm text-muted-foreground" aria-live="polite">
+                    Searching locations...
+                  </p>
+                )}
+                {locationSearch.data?.locations.map((item) => (
                     <button
-                      key={item.title}
+                      key={item.id}
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setLocation(item.title);
+                        setLocation(item.name);
                         setActiveTab("when");
                       }}
                       className="flex items-center gap-3 rounded-xl p-3 text-left hover:bg-gray-100"
                     >
-                      <Icon size={20} />
                       <div>
-                        <p className="font-medium">
-                          {item.title}
-                        </p>
+                        <p className="font-medium">{item.name}</p>
                         <p className="text-sm text-muted-foreground">
-                          {item.subTitle}
+                          {[item.district, item.city, item.country]
+                            .filter(Boolean)
+                            .join(", ")}
                         </p>
                       </div>
                     </button>
-                  );
-                })}
+                ))}
+                {location.trim().length >= 2 &&
+                  !locationSearch.isPending &&
+                  !locationSearch.isError &&
+                  (locationSearch.data?.locations.length ?? 0) === 0 && (
+                    <p className="px-3 py-2 text-sm text-muted-foreground">
+                      No Ethiopian locations found.
+                    </p>
+                  )}
               </div>
             </div>
           ) : (

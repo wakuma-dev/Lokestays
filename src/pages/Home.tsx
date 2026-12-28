@@ -129,7 +129,6 @@ export default function Home() {
         <div className="space-y-4 md:space-y-8 lg:space-y-12">
            <DestinationCarousel />
           <PropertyCollections
-            properties={properties}
             onSelectProperty={() => undefined}
           />
           {hasNextPage && (

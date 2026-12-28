@@ -1,4 +1,3 @@
-
 rules_version = '2';
 
 service cloud.firestore {
@@ -27,7 +26,6 @@ service cloud.firestore {
         && request.auth.uid == resource.data.hostId;
     }
 
-
     // =========================================
     // USER VALIDATION
     // =========================================
@@ -50,58 +48,35 @@ service cloud.firestore {
 
     function canCreateUserProfile(userId) {
       return isOwner(userId)
-
         && request.resource.data.keys().hasAll([
-          'uid',
-          'email',
-          'roles',
-          'status',
-          'suspension',
-          'createdAt'
+          'uid', 'email', 'roles', 'status',
+          'suspension', 'createdAt'
         ])
-
         && request.resource.data.keys().hasOnly([
-          'uid',
-          'email',
-          'fullName',
-          'roles',
-          'status',
-          'suspension',
-          'createdAt'
+          'uid', 'email', 'fullName', 'roles',
+          'status', 'suspension', 'createdAt'
         ])
-
         && request.resource.data.uid == userId
         && request.resource.data.email == request.auth.token.email
-
         && hasValidUserRoles(request.resource.data)
         && hasValidFullName(request.resource.data)
-
         && request.resource.data.status == 'active'
         && request.resource.data.suspension == null
-
         && request.resource.data.createdAt is timestamp
         && request.resource.data.createdAt == request.time;
     }
 
     function canUpdateUserProfile(userId) {
       return isOwner(userId)
-
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.email == resource.data.email
         && request.resource.data.status == resource.data.status
         && request.resource.data.suspension == resource.data.suspension
-
         && request.resource.data.diff(resource.data)
           .affectedKeys()
-          .hasOnly([
-            'fullName',
-            'roles',
-            'createdAt'
-          ])
-
+          .hasOnly(['fullName', 'roles', 'createdAt'])
         && hasValidUserRoles(request.resource.data)
         && hasValidFullName(request.resource.data)
-
         && (
           !('createdAt' in resource.data)
           ? request.resource.data.createdAt is timestamp
@@ -110,7 +85,6 @@ service cloud.firestore {
         );
     }
 
-
     // =========================================
     // ADMIN PROFILE VALIDATION
     // =========================================
@@ -118,37 +92,22 @@ service cloud.firestore {
     function canCreateAdminProfile(userId) {
       return isAdmin()
         && request.auth.uid == userId
-
         && request.resource.data.keys().hasAll([
-          'uid',
-          'email',
-          'fullName',
-          'role',
-          'createdAt',
-          'updatedAt'
+          'uid', 'email', 'fullName',
+          'role', 'createdAt', 'updatedAt'
         ])
-
         && request.resource.data.keys().hasOnly([
-          'uid',
-          'email',
-          'fullName',
-          'role',
-          'createdAt',
-          'updatedAt'
+          'uid', 'email', 'fullName',
+          'role', 'createdAt', 'updatedAt'
         ])
-
         && request.resource.data.uid == userId
         && request.resource.data.email == request.auth.token.email
-
         && request.resource.data.fullName is string
         && request.resource.data.fullName.size() >= 1
         && request.resource.data.fullName.size() <= 100
-
         && request.resource.data.role == 'admin'
-
         && request.resource.data.createdAt is timestamp
         && request.resource.data.createdAt == request.time
-
         && request.resource.data.updatedAt is timestamp
         && request.resource.data.updatedAt == request.time;
     }
@@ -156,39 +115,27 @@ service cloud.firestore {
     function canUpdateAdminProfile(userId) {
       return isAdmin()
         && request.auth.uid == userId
-
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.role == resource.data.role
         && request.resource.data.role == 'admin'
         && request.resource.data.email == resource.data.email
-
         && request.resource.data.fullName is string
         && request.resource.data.fullName.size() >= 1
         && request.resource.data.fullName.size() <= 100
-
         && request.resource.data.createdAt == resource.data.createdAt
-
         && request.resource.data.updatedAt is timestamp
         && request.resource.data.updatedAt == request.time
-
         && request.resource.data.diff(resource.data)
           .affectedKeys()
-          .hasOnly([
-            'fullName',
-            'updatedAt'
-          ]);
+          .hasOnly(['fullName', 'updatedAt']);
     }
-
 
     // =========================================
     // BUSINESS VALIDATION
     // =========================================
 
     function hasValidBusinessType(data) {
-      return data.businessType in [
-        'individual',
-        'registered'
-      ];
+      return data.businessType in ['individual', 'registered'];
     }
 
     function hasValidBusinessIdentity(data) {
@@ -218,16 +165,13 @@ service cloud.firestore {
           data.businessType == 'individual'
           || (
             data.businessType == 'registered'
-
             && data.legal.legalStructure in [
               'sole_proprietorship',
               'partnership',
               'private_limited_company'
             ]
-
             && data.legal.registeredName is string
             && data.legal.registeredName.size() <= 120
-
             && data.legal.registrationNumber is string
             && data.legal.registrationNumber.size() <= 60
           )
@@ -236,14 +180,9 @@ service cloud.firestore {
 
     function hasValidBusinessDetails(data) {
       return data.keys().hasAll([
-        'businessType',
-        'businessName',
-        'description',
-        'contact',
-        'address',
-        'legal'
+        'businessType', 'businessName', 'description',
+        'contact', 'address', 'legal'
       ])
-
         && hasValidBusinessType(data)
         && hasValidBusinessIdentity(data)
         && hasValidBusinessContact(data)
@@ -254,74 +193,43 @@ service cloud.firestore {
     function hasValidBusinessMetadata(data, userId) {
       return data.ownerId is string
         && data.ownerId == userId
-
         && data.status in [
           'draft',
           'complete',
           'pending_verification'
         ]
-
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
 
     function canCreateBusiness(userId) {
       return isOwner(userId)
-
         && request.resource.data.keys().hasAll([
-          'ownerId',
-          'status',
-          'createdAt',
-          'updatedAt',
-          'businessType',
-          'businessName',
-          'description',
-          'contact',
-          'address',
-          'legal'
+          'ownerId', 'status', 'createdAt', 'updatedAt',
+          'businessType', 'businessName', 'description',
+          'contact', 'address', 'legal'
         ])
-
         && request.resource.data.keys().hasOnly([
-          'ownerId',
-          'status',
-          'createdAt',
-          'updatedAt',
-          'businessType',
-          'businessName',
-          'description',
-          'contact',
-          'address',
-          'legal'
+          'ownerId', 'status', 'createdAt', 'updatedAt',
+          'businessType', 'businessName', 'description',
+          'contact', 'address', 'legal'
         ])
-
         && hasValidBusinessDetails(request.resource.data)
-
-        && hasValidBusinessMetadata(
-          request.resource.data,
-          userId
-        )
-
+        && hasValidBusinessMetadata(request.resource.data, userId)
         && request.resource.data.status == 'draft'
-
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
     }
 
     function canUpdateBusiness(userId) {
       return isOwner(userId)
-
         && resource.data.ownerId == userId
         && resource.data.status != 'pending_verification'
-
         && request.resource.data.ownerId == resource.data.ownerId
         && request.resource.data.createdAt == resource.data.createdAt
-
         && request.resource.data.status in [
-          'draft',
-          'complete',
-          'pending_verification'
+          'draft', 'complete', 'pending_verification'
         ]
-
         && (
           request.resource.data.status == resource.data.status
           || (
@@ -329,26 +237,16 @@ service cloud.firestore {
             && request.resource.data.status == 'complete'
           )
         )
-
         && hasValidBusinessDetails(request.resource.data)
-
         && request.resource.data.updatedAt is timestamp
         && request.resource.data.updatedAt == request.time
-
         && request.resource.data.diff(resource.data)
           .affectedKeys()
           .hasOnly([
-            'businessType',
-            'businessName',
-            'description',
-            'contact',
-            'address',
-            'legal',
-            'status',
-            'updatedAt'
+            'businessType', 'businessName', 'description',
+            'contact', 'address', 'legal', 'status', 'updatedAt'
           ]);
     }
-
 
     // =========================================
     // PROPERTY DRAFT VALIDATION
@@ -358,21 +256,14 @@ service cloud.firestore {
       return !('paymentProvider' in data)
         || data.paymentProvider == null
         || data.paymentProvider in [
-          'telebirr',
-          'mpesa',
-          'cbe',
-          'awash',
-          'dashen',
-          'abyssinia'
+          'telebirr', 'mpesa', 'cbe',
+          'awash', 'dashen', 'abyssinia'
         ];
     }
 
     function hasValidPaymentStatus(data) {
       return data.paymentStatus in [
-        'unpaid',
-        'pending',
-        'successful',
-        'failed'
+        'unpaid', 'pending', 'successful', 'failed'
       ];
     }
 
@@ -385,11 +276,9 @@ service cloud.firestore {
 
     function hasImmutableDraftFields() {
       return request.resource.data.hostId == resource.data.hostId
-
         && request.resource.data.get('createdAt', null)
           == resource.data.get('createdAt', null);
     }
-
 
     // =========================================
     // PROPERTY DRAFT CREATION
@@ -399,95 +288,50 @@ service cloud.firestore {
       let data = request.resource.data;
 
       return isAuthenticated()
-
         && data.keys().hasAll([
-          'hostId',
-          'structure',
-          'privacyType',
-          'location',
-          'guestCapacity',
-          'bedrooms',
-          'beds',
-          'bathrooms',
-          'amenities',
-          'roomAmenities',
-          'photos',
-          'pricePerNight',
-          'currency',
-          'paymentProvider',
-          'paymentAccount',
-          'paymentStatus',
-          'paymentReference',
-          'currentStep',
-          'status',
-          'submittedAt',
-          'createdAt',
-          'updatedAt'
+          'hostId', 'structure', 'privacyType', 'location',
+          'guestCapacity', 'bedrooms', 'beds', 'bathrooms',
+          'amenities', 'roomAmenities', 'photos',
+          'pricePerNight', 'currency', 'paymentProvider',
+          'paymentAccount', 'paymentStatus', 'paymentReference',
+          'currentStep', 'status', 'submittedAt',
+          'createdAt', 'updatedAt'
         ])
-
         && data.keys().hasOnly([
-          'hostId',
-          'structure',
-          'privacyType',
-          'location',
-          'guestCapacity',
-          'bedrooms',
-          'beds',
-          'bathrooms',
-          'amenities',
-          'roomAmenities',
-          'photos',
-          'pricePerNight',
-          'currency',
-          'paymentProvider',
-          'paymentAccount',
-          'paymentStatus',
-          'paymentReference',
-          'currentStep',
-          'status',
-          'submittedAt',
-          'createdAt',
-          'updatedAt'
+          'hostId', 'structure', 'privacyType', 'location',
+          'guestCapacity', 'bedrooms', 'beds', 'bathrooms',
+          'amenities', 'roomAmenities', 'photos',
+          'pricePerNight', 'currency', 'paymentProvider',
+          'paymentAccount', 'paymentStatus', 'paymentReference',
+          'currentStep', 'status', 'submittedAt',
+          'createdAt', 'updatedAt'
         ])
-
         && data.hostId == request.auth.uid
-
         && data.structure == null
         && data.privacyType == null
         && data.location == null
-
         && data.guestCapacity == 1
         && data.bedrooms == 0
         && data.beds == 0
         && data.bathrooms == 0
-
         && data.amenities is list
         && data.amenities.size() == 0
-
         && data.roomAmenities is list
         && data.roomAmenities.size() == 0
-
         && data.photos is list
         && data.photos.size() == 0
-
         && data.pricePerNight == 0
         && data.currency == 'ETB'
-
         && hasValidInitialPayment(data)
-
         && data.currentStep is string
         && data.currentStep.size() > 0
-
         && data.status == 'draft'
         && data.submittedAt == null
-
         && data.createdAt is timestamp
         && data.updatedAt is timestamp
-
         && data.createdAt == request.time
         && data.updatedAt == request.time;
     }
-
 
     // =========================================
     // PROPERTY DRAFT UPDATE
@@ -495,41 +339,23 @@ service cloud.firestore {
 
     function canUpdateDraft() {
       return isAuthenticated()
-
         && resource.data.hostId == request.auth.uid
-
         && resource.data.status == 'draft'
         && request.resource.data.status == 'draft'
-
         && request.resource.data.diff(resource.data)
           .affectedKeys()
           .hasOnly([
-            'structure',
-            'privacyType',
-            'location',
-            'guestCapacity',
-            'bedrooms',
-            'beds',
-            'bathrooms',
-            'amenities',
-            'roomAmenities',
-            'photos',
-            'pricePerNight',
-            'currency',
-            'currentStep',
-            'paymentProvider',
-            'paymentAccount',
-            'updatedAt'
+            'structure', 'privacyType',
+            'guestCapacity', 'bedrooms', 'beds', 'bathrooms',
+            'amenities', 'roomAmenities', 'photos',
+            'pricePerNight', 'currency', 'currentStep',
+            'paymentProvider', 'paymentAccount', 'updatedAt'
           ])
-
         && request.resource.data.updatedAt is timestamp
         && request.resource.data.updatedAt == request.time
-
         && hasValidPaymentProvider(request.resource.data)
-
         && hasImmutableDraftFields();
     }
-
 
     // =========================================
     // PROPERTY DRAFT SUBMISSION
@@ -537,75 +363,60 @@ service cloud.firestore {
 
     function canSubmitDraft() {
       return resource.data.status == 'draft'
-
         && request.resource.data.status == 'pending'
-
         && request.resource.data.paymentProvider in [
-          'telebirr',
-          'mpesa',
-          'cbe',
-          'awash',
-          'dashen',
-          'abyssinia'
+          'telebirr', 'mpesa', 'cbe',
+          'awash', 'dashen', 'abyssinia'
         ]
-
         && request.resource.data.paymentAccount is string
         && request.resource.data.paymentAccount.size() > 0
-
         && request.resource.data.paymentStatus == 'unpaid'
         && request.resource.data.paymentReference == null
-
         && request.resource.data.paymentProvider
           == resource.data.paymentProvider
-
         && request.resource.data.paymentAccount
           == resource.data.paymentAccount
-
         && request.resource.data.paymentStatus
           == resource.data.paymentStatus
-
         && request.resource.data.paymentReference
           == resource.data.paymentReference
-
         && request.resource.data.submittedAt is timestamp
         && request.resource.data.submittedAt == request.time
-
         && request.resource.data.updatedAt is timestamp
         && request.resource.data.updatedAt == request.time
-
         && request.resource.data.structure is string
         && request.resource.data.privacyType is string
-
         && request.resource.data.location is map
-
         && request.resource.data.location.latitude is number
         && request.resource.data.location.longitude is number
         && request.resource.data.location.address is string
         && request.resource.data.location.city is string
-
+        && request.resource.data.location.cityId is string
+        && request.resource.data.location.cityId.matches(
+          '^osm:area:[0-9]+$'
+        )
+        && request.resource.data.location.country is string
+        && request.resource.data.location.countryCode == 'ET'
+        && request.resource.data.location.geographicProvider
+          == 'openstreetmap'
+        && request.resource.data.location.cityAreaId is int
+        && request.resource.data.location.cityAreaId > 0
+        && request.resource.data.location.neighborhood is string
+        && resource.data.location == request.resource.data.location
         && request.resource.data.photos is list
         && request.resource.data.photos.size() >= 1
         && request.resource.data.photos.size() <= 20
-
         && request.resource.data.pricePerNight is int
         && request.resource.data.pricePerNight >= 1
         && request.resource.data.pricePerNight <= 1000000000
-
         && request.resource.data.currency == 'ETB'
-
         && request.resource.data.guestCapacity is int
         && request.resource.data.guestCapacity >= 1
         && request.resource.data.guestCapacity <= 16
-
         && request.resource.data.diff(resource.data)
           .affectedKeys()
-          .hasOnly([
-            'status',
-            'submittedAt',
-            'updatedAt'
-          ]);
+          .hasOnly(['status', 'submittedAt', 'updatedAt']);
     }
-
 
     // =========================================
     // ADMIN PROPERTY MANAGEMENT
@@ -613,28 +424,18 @@ service cloud.firestore {
 
     function canAdminUpdateDraft() {
       return isAdmin()
-
         && request.resource.data.diff(resource.data)
           .affectedKeys()
-          .hasOnly([
-            'status',
-            'updatedAt'
-          ])
-
+          .hasOnly(['status', 'updatedAt'])
         && request.resource.data.status in [
-          'draft',
-          'pending',
-          'approved',
-          'rejected'
+          'draft', 'pending', 'approved', 'rejected'
         ]
-
         && request.resource.data.updatedAt is timestamp
         && request.resource.data.updatedAt == request.time;
     }
 
-
     // =========================================
-    // USERS COLLECTION
+    // PUBLIC HOST PROFILES
     // =========================================
 
     match /publicHostProfiles/{userId} {
@@ -643,9 +444,7 @@ service cloud.firestore {
 
       allow create, update: if isOwner(userId)
         && request.resource.data.keys().hasOnly([
-          'uid',
-          'fullName',
-          'joinedAt'
+          'uid', 'fullName', 'joinedAt'
         ])
         && request.resource.data.uid == userId
         && request.resource.data.fullName is string
@@ -660,10 +459,12 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // =========================================
+    // USERS COLLECTION
+    // =========================================
+
     match /users/{userId} {
-
       allow get: if isOwner(userId) || isAdmin();
-
       allow list: if isAdmin();
 
       allow create: if
@@ -677,19 +478,15 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-
     // =========================================
     // BUSINESSES COLLECTION
     // =========================================
 
     match /businesses/{userId} {
-
       allow get: if isOwner(userId) || isAdmin();
-
       allow list: if isAdmin();
 
       allow create: if canCreateBusiness(userId);
-
       allow update: if canUpdateBusiness(userId);
 
       allow delete: if isAdmin()
@@ -700,155 +497,220 @@ service cloud.firestore {
         );
     }
 
-
     // =========================================
     // PROPERTY DRAFTS COLLECTION
     // =========================================
 
     match /propertyDrafts/{propertyDraftId} {
-
-      // PUBLIC CLIENT READ
-      // Only approved properties are publicly readable.
+      // Approved listings are public.
+      // Hosts can read their own listings.
+      // Admins can read all listings.
 
       allow get, list: if
         resource.data.status == 'approved'
-
         || isAdmin()
-
         || (
           isAuthenticated()
           && resource.data.hostId == request.auth.uid
         );
 
-
-      // CREATE
-
       allow create: if
-        isAdmin()
+        (isAdmin() && request.resource.data.location == null)
         || canCreatePropertyDraft();
 
-
-      // UPDATE
-
       allow update: if
-
         canAdminUpdateDraft()
-
         || (
           isHost()
-
           && hasImmutableDraftFields()
-
           && (
             canUpdateDraft()
             || canSubmitDraft()
           )
         );
 
-
-      // DELETE
-
       allow delete: if
         isAdmin()
-
         || (
           isHost()
           && resource.data.status == 'draft'
         );
     }
 
+    // =========================================
+    // RESERVATION REQUESTS
+    // =========================================
+
     match /reservationRequests/{requestId} {
-        allow create: if isAuthenticated()
-          && request.resource.data.keys().hasOnly([
-            'requestId',
-            'propertyId',
-            'hostId',
-            'guestId',
-            'checkIn',
-            'checkOut',
-            'nights',
-            'guestCount',
-            'totalAmount',
-            'currency',
-            'paymentProvider',
-            'paymentAccount',
-            'paymentProofPath',
-            'status',
-            'createdAt',
-            'updatedAt'
-          ])
-          && request.resource.data.requestId == requestId
-          && request.resource.data.guestId == request.auth.uid
-          && request.resource.data.propertyId is string
-          && request.resource.data.hostId is string
-          && request.resource.data.checkIn is string
-          && request.resource.data.checkOut is string
-          && request.resource.data.checkIn.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-          && request.resource.data.checkOut.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-          && request.resource.data.checkIn < request.resource.data.checkOut
-          && request.resource.data.nights is int
-          && request.resource.data.nights >= 1
-          && request.resource.data.guestCount is int
-          && request.resource.data.guestCount >= 1
-          && request.resource.data.totalAmount is int
-          && request.resource.data.currency == 'ETB'
-          && request.resource.data.paymentProvider in [
-            'telebirr',
-            'mpesa',
-            'cbe',
-            'awash',
-            'dashen',
-            'abyssinia'
-          ]
-          && request.resource.data.paymentAccount is string
-          && request.resource.data.paymentAccount.size() >= 1
-          && request.resource.data.paymentProofPath is string
-          && request.resource.data.paymentProofPath.matches(
-            '^payment-proofs/' + request.resource.data.propertyId
-              + '/' + request.auth.uid + '/' + requestId + '\\.(jpeg|png|webp)$'
-          )
-          && request.resource.data.status == 'payment_submitted'
-          && request.resource.data.createdAt == request.time
-          && request.resource.data.updatedAt == request.time
-          && get(
-            /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
-          ).data.status == 'approved'
-          && get(
-            /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
-          ).data.hostId == request.resource.data.hostId
-          && get(
-            /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
-          ).data.guestCapacity >= request.resource.data.guestCount
-          && get(
-            /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
-          ).data.pricePerNight * request.resource.data.nights
-            == request.resource.data.totalAmount
-          && get(
-            /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
-          ).data.paymentProvider == request.resource.data.paymentProvider
-          && get(
-            /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
-          ).data.paymentAccount == request.resource.data.paymentAccount;
+      allow create: if isAuthenticated()
+        && request.resource.data.keys().hasOnly([
+          'requestId', 'propertyId', 'hostId', 'guestId',
+          'checkIn', 'checkOut', 'nights', 'guestCount',
+          'totalAmount', 'currency', 'paymentProvider',
+          'paymentAccount', 'paymentProofPath', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.requestId == requestId
+        && request.resource.data.guestId == request.auth.uid
+        && request.resource.data.propertyId is string
+        && request.resource.data.hostId is string
+        && request.resource.data.checkIn is string
+        && request.resource.data.checkOut is string
+        && request.resource.data.checkIn.matches(
+          '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+        )
+        && request.resource.data.checkOut.matches(
+          '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'
+        )
+        && request.resource.data.checkIn < request.resource.data.checkOut
+        && request.resource.data.nights is int
+        && request.resource.data.nights >= 1
+        && request.resource.data.guestCount is int
+        && request.resource.data.guestCount >= 1
+        && request.resource.data.totalAmount is int
+        && request.resource.data.currency == 'ETB'
+        && request.resource.data.paymentProvider in [
+          'telebirr', 'mpesa', 'cbe',
+          'awash', 'dashen', 'abyssinia'
+        ]
+        && request.resource.data.paymentAccount is string
+        && request.resource.data.paymentAccount.size() >= 1
+        && request.resource.data.paymentProofPath is string
+        && request.resource.data.paymentProofPath.matches(
+          '^payment-proofs/' + request.resource.data.propertyId
+            + '/' + request.auth.uid + '/' + requestId + '\\.(jpeg|png|webp)$'
+        )
+        && request.resource.data.status == 'payment_submitted'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && get(
+          /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
+        ).data.status == 'approved'
+        && get(
+          /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
+        ).data.hostId == request.resource.data.hostId
+        && get(
+          /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
+        ).data.guestCapacity >= request.resource.data.guestCount
+        && get(
+          /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
+        ).data.pricePerNight * request.resource.data.nights
+          == request.resource.data.totalAmount
+        && get(
+          /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
+        ).data.paymentProvider == request.resource.data.paymentProvider
+        && get(
+          /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
+        ).data.paymentAccount == request.resource.data.paymentAccount;
 
-        allow get, list: if isAuthenticated()
-          && (
-            resource.data.guestId == request.auth.uid
-            || resource.data.hostId == request.auth.uid
-            || isAdmin()
-          );
+      allow get, list: if isAuthenticated()
+        && (
+          resource.data.guestId == request.auth.uid
+          || resource.data.hostId == request.auth.uid
+          || isAdmin()
+        );
 
-        allow update: if isAuthenticated()
-          && resource.data.hostId == request.auth.uid
-          && resource.data.status == 'payment_submitted'
-          && request.resource.data.diff(resource.data)
-            .affectedKeys()
-            .hasOnly(['status', 'updatedAt'])
-          && request.resource.data.status in ['confirmed', 'declined']
-          && request.resource.data.updatedAt == request.time;
+      allow update: if isAuthenticated()
+        && resource.data.hostId == request.auth.uid
+        && resource.data.status == 'payment_submitted'
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['confirmed', 'declined']
+        && request.resource.data.updatedAt == request.time;
 
-        allow delete: if false;
+      allow delete: if false;
     }
 
+    // =========================================
+    // WISHLISTS
+    // =========================================
+
+    match /wishlists/{wishlistId} {
+
+      // The API uses a deterministic document ID:
+      // {userId}_{propertyId}
+      //
+      // This also permits transaction.get() when the
+      // wishlist document does not exist yet.
+      allow get: if isAuthenticated()
+        && wishlistId.matches(
+          '^' + request.auth.uid + '_.*$'
+        );
+
+      // Supports getWishlists():
+      // where("userId", "==", request.auth.uid)
+      allow list: if isAuthenticated()
+        && resource.data.userId == request.auth.uid;
+
+      // Matches your existing addWishlist() API.
+      // Your API writes exactly these three fields:
+      // userId, propertyId, createdAt.
+      allow create: if isAuthenticated()
+        && request.resource.data.keys().hasAll([
+          'userId',
+          'propertyId',
+          'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'userId',
+          'propertyId',
+          'createdAt'
+        ])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.propertyId is string
+        && request.resource.data.propertyId.size() > 0
+        && wishlistId == request.auth.uid
+          + '_' + request.resource.data.propertyId
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.createdAt == request.time
+        && exists(
+          /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
+        )
+        && get(
+          /databases/$(database)/documents/propertyDrafts/$(request.resource.data.propertyId)
+        ).data.status == 'approved';
+
+      // Wishlist records cannot be updated.
+      allow update: if false;
+
+      // Users can delete only their own wishlist records.
+      allow delete: if isAuthenticated()
+        && resource.data.userId == request.auth.uid
+        && resource.data.propertyId is string
+        && wishlistId == resource.data.userId
+          + '_' + resource.data.propertyId;
+    }
+
+    // =========================================
+    // NOTIFICATIONS
+    // =========================================
+
+    match /notifications/{notificationId} {
+      // Hosts can only read notifications addressed to them.
+      // Queries must include:
+      // where("recipientId", "==", request.auth.uid).
+      allow get, list: if isAuthenticated()
+        && resource.data.recipientId == request.auth.uid;
+
+      // Only trusted server code can create notifications.
+      allow create: if false;
+
+      // Hosts can only mark their own unread notifications as read.
+      // All other notification fields remain immutable.
+      allow update: if isAuthenticated()
+        && resource.data.recipientId == request.auth.uid
+        && resource.data.isRead == false
+        && request.resource.data.isRead == true
+        && request.resource.data.readAt is timestamp
+        && request.resource.data.readAt == request.time
+        && request.resource.data.diff(resource.data)
+          .affectedKeys()
+          .hasOnly(['isRead', 'readAt']);
+
+      // Clients cannot delete notifications.
+      allow delete: if false;
+    }
 
     // =========================================
     // DEFAULT DENY
@@ -857,6 +719,5 @@ service cloud.firestore {
     match /{document=**} {
       allow read, write: if false;
     }
-
   }
 }

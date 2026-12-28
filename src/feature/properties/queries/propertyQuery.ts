@@ -5,6 +5,7 @@ import {
 } from "@tanstack/react-query";
 import {
   getProperties,
+  getPropertyCollections,
   getPropertyById,
   type GetPropertiesResponse,
   getRecentlyViewedProperties
@@ -22,6 +23,10 @@ const DEFAULT_PAGE_SIZE = 12;
 const PROPERTY_LOAD_TIMEOUT_MS = 20_000;
 const QUERY_STALE_TIME_MS = 1000 * 60 * 5;
 const QUERY_GC_TIME_MS = 1000 * 60 * 10;
+const PROPERTY_COLLECTIONS_QUERY_KEY = [
+  ...PROPERTIES_QUERY_KEY,
+  "city-collections",
+] as const;
 class PropertyLoadTimeoutError extends Error {
   constructor() {
     super(
@@ -128,6 +133,16 @@ export function usePropertiesQuery(
       }
       return lastPage.lastDocument;
     },
+    staleTime: QUERY_STALE_TIME_MS,
+    gcTime: QUERY_GC_TIME_MS,
+    refetchOnWindowFocus: false,
+    retry: shouldRetryQuery,
+  });
+}
+export function usePropertyCollectionsQuery() {
+  return useQuery({
+    queryKey: PROPERTY_COLLECTIONS_QUERY_KEY,
+    queryFn: getPropertyCollections,
     staleTime: QUERY_STALE_TIME_MS,
     gcTime: QUERY_GC_TIME_MS,
     refetchOnWindowFocus: false,
