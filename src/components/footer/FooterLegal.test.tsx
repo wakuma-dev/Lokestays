@@ -1,17 +1,20 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AnchorHTMLAttributes } from 'react';
 import { render, screen, within } from '@/test/utils/render';
-import React from 'react';
 import FooterLegal from './FooterLegal';
-vi.mock('@tanstack/react-router', () => ({
-  Link: React.forwardRef<
-    HTMLAnchorElement,
-    React.AnchorHTMLAttributes<HTMLAnchorElement> & { to: string }
-  >(({ to, children, ...props }, ref) => (
-    <a ref={ref} href={to} {...props}>
-      {children}
-    </a>
-  )),
-}));
+vi.mock('@tanstack/react-router', async () => {
+  const react = await import('react');
+  interface MockLinkProps
+    extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> {
+    readonly to: string;
+  }
+  const MockLink = react.forwardRef<HTMLAnchorElement, MockLinkProps>(
+    function MockLink({ to, children, ...props }, ref) {
+      return react.createElement('a', { ...props, ref, href: to }, children);
+    }
+  );
+  return { Link: MockLink };
+});
 interface ExpectedRouteSpec {
   readonly label: string;
   readonly path: '/privacy' | '/terms' | '/cookie';

@@ -2,7 +2,6 @@ import { afterEach, describe, it } from "vitest";
 import Contacts from "./Contacts";
 import { cleanup, render, screen, within } from "@/test/utils/render";
 import userEvent from "@testing-library/user-event";
-
 interface ExpectedContact {
   readonly id: "phone" | "email" | "location";
   readonly label: string;
@@ -88,7 +87,6 @@ describe("Contacts", () => {
       if (icon === null) {
         throw new Error(`Expected decorative SVG icon inside link "${label}"`);
       }
-
       expect(icon).toHaveAttribute("aria-hidden", "true");
       expect(icon).toHaveAttribute("focusable", "false");
       expect(icon).toHaveAttribute("width", "16");
