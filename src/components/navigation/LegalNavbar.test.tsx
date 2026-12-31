@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen } from "@/test/utils/render";
 import LegalNavbar from "./LegalNavbar";
 vi.mock("./ProfileMenu", () => ({
   default: () => <div data-testid="mock-profile-menu" />,

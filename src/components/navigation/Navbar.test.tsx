@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { describe, afterEach, beforeEach, vi, it, expect } from "vitest";
-import { screen, render} from "@testing-library/react";
+import { screen, render} from "@/test/utils/render";
 import userEvent from "@testing-library/user-event";
 import Navbar from "./Navbar";
 import { useLocation } from "@tanstack/react-router";

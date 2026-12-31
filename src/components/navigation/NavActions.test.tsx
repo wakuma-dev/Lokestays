@@ -1,5 +1,5 @@
 import { beforeEach, vi, it, describe, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen } from "@/test/utils/render";
 import NavActions from "./NavActions";
 type MockAuthUser = {
     uid?: string;

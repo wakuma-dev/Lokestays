@@ -1,6 +1,6 @@
 import { afterEach, describe, it } from "vitest";
 import Contacts from "./Contacts";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@/test/utils/render";
 import userEvent from "@testing-library/user-event";
 
 interface ExpectedContact {

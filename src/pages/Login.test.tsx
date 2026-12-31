@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { beforeEach, vi, it, expect, describe, afterEach } from "vitest";
 import Login from "./Login";
-import { render, screen, waitFor, act, fireEvent } from "@testing-library/react";
+import { render, screen, waitFor, act, fireEvent } from "@/test/utils/render";
 import userEvent from "@testing-library/user-event";
 import { FirebaseError } from "firebase/app";
 import { HelmetProvider } from "react-helmet-async";

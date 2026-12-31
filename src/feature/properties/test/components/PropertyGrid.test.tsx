@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@/test/utils/render";
 import PropertyGrid from "../../components/PropertyGrid";
 import type { Properties } from "../../schema/propertiesSchema";
 const mockPropertyCard = vi.fn(

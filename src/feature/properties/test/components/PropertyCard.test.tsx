@@ -1,5 +1,5 @@
 import { describe, vi, it, expect } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@/test/utils/render";
 import userEvent from "@testing-library/user-event";
 import PropertyCard from "../../components/PropertyCard";
 import type { Properties } from "../../schema/propertiesSchema";

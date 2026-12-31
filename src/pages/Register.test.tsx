@@ -1,6 +1,6 @@
 import { beforeEach, afterEach, vi, it, expect } from "vitest";
 import Register from "./Register";
-import { screen, render, waitFor, act, fireEvent } from "@testing-library/react";
+import { screen, render, waitFor, act, fireEvent } from "@/test/utils/render";
 import userEvent from "@testing-library/user-event";
 import { FirebaseError } from "firebase/app";
 import { HelmetProvider } from "react-helmet-async";

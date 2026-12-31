@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { screen, render } from "@testing-library/react";
+import { screen, render } from "@/test/utils/render";
 import Logo from "./Logo";
 vi.mock("@tanstack/react-router", () => ({
     Link: ({

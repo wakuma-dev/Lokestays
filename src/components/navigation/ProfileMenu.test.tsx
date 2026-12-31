@@ -1,5 +1,5 @@
 import { beforeEach, vi, it, describe, expect  } from "vitest";
-import { screen, render, fireEvent } from "@testing-library/react";
+import { screen, render, fireEvent } from "@/test/utils/render";
 import ProfileMenu from "./ProfileMenu";
 type MockAuthUser = {
     displayName?: string | null;

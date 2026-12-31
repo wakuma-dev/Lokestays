@@ -1,5 +1,5 @@
 import { afterEach, vi, describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen } from "@/test/utils/render";
 import FooterBottom from "./FooterBottom";
 
 const EXPECTED_PLATFORMS = ["Facebook", "X", "Instagram"] as const;

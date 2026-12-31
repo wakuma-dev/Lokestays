@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@/test/utils/render';
 import Footer from './Footer';
 vi.mock('./FooterAbout', () => ({
   default: () => <section data-testid="mock-footer-about">FooterAbout</section>,

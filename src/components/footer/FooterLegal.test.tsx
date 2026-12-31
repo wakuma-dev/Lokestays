@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@/test/utils/render';
 import React from 'react';
 import FooterLegal from './FooterLegal';
 vi.mock('@tanstack/react-router', () => ({

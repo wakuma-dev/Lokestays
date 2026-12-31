@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen } from "./test/utils/render";
 import App from "./App";
 import { useAuth, useAuthStore } from "./feature/auth";
 interface AuthUser {
