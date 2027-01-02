@@ -4,6 +4,7 @@ import type {
   Coordinates,
 } from "../../../../src/feature/property/types/location.types";
 import type { Env } from "../types/location.types";
+import { normalizedPropertyLocationSchema } from "../../../../src/feature/property/schema/location.schema";
 import { reverseGeocode, LocationProviderError } from "../../../../src/feature/property/api/photon.api";
 import { validateOverpassUrl } from "./overpass.service";
 
@@ -15,6 +16,31 @@ export interface AdministrativeArea {
   adminLevel: string | null;
   place: string | null;
 }
+
+export interface LocationResolutionDiagnostic {
+  stage:
+    | "photon_started"
+    | "photon_completed"
+    | "photon_failed"
+    | "overpass_started"
+    | "overpass_retrieved"
+    | "overpass_failed"
+    | "canonical_area_selected"
+    | "canonical_area_unresolved"
+    | "normalized_schema_validated"
+    | "normalized_schema_failed"
+    | "resolution_unresolved";
+  reason?: string;
+  errorCode?: string;
+  httpStatus?: number;
+  boundaryCount?: number;
+  cityAreaId?: number;
+  validationIssues?: Array<{ path: string; code: string }>;
+}
+
+export type LocationResolutionObserver = (
+  diagnostic: LocationResolutionDiagnostic,
+) => void;
 
 export class GeographicHierarchyError extends Error {
   public readonly status: number;
@@ -124,14 +150,11 @@ export function selectCanonicalCityArea(
   const matchingPlaceCityAreas = namedCityAreas.filter(
     (area) => area.place === "city" || area.place === "town",
   );
-  if (matchingPlaceCityAreas.length === 1) {
-    return { area: matchingPlaceCityAreas[0] ?? null, ambiguous: false };
-  }
   if (matchingPlaceCityAreas.length > 1 || namedCityAreas.length > 1) {
     return { area: null, ambiguous: true };
   }
-  if (namedCityAreas.length === 1) {
-    return { area: namedCityAreas[0] ?? null, ambiguous: false };
+  if (matchingPlaceCityAreas.length === 1) {
+    return { area: matchingPlaceCityAreas[0] ?? null, ambiguous: false };
   }
   if (!geocodedCity && placeCityAreas.length === 1) {
     return { area: placeCityAreas[0] ?? null, ambiguous: false };
@@ -228,33 +251,100 @@ export async function resolveLocationHierarchy(
   env: Env,
   coordinates: Coordinates,
   signal?: AbortSignal,
+  observe?: LocationResolutionObserver,
 ): Promise<LocationResolution> {
-  const feature = await reverseGeocode(env, coordinates, signal);
+  observe?.({ stage: "photon_started" });
+  let feature: GeocodingFeature | null;
+  try {
+    feature = await reverseGeocode(env, coordinates, signal);
+  } catch (error: unknown) {
+    observe?.({
+      stage: "photon_failed",
+      errorCode:
+        error instanceof LocationProviderError
+          ? `photon_http_${error.status}`
+          : "photon_unexpected_error",
+      ...(error instanceof LocationProviderError
+        ? { httpStatus: error.status }
+        : {}),
+    });
+    throw error;
+  }
+  observe?.({
+    stage: "photon_completed",
+    reason: feature ? "feature_found" : "no_result",
+  });
   if (!feature) {
+    observe?.({
+      stage: "resolution_unresolved",
+      reason: "no_reverse_geocode",
+    });
     return {
       status: "unresolved",
       reason: "no_reverse_geocode",
       coordinates,
     };
   }
+  if (feature.countryCode === null) {
+    observe?.({
+      stage: "resolution_unresolved",
+      reason: "country_unconfirmed",
+    });
+    return {
+      status: "unresolved",
+      reason: "country_unconfirmed",
+      coordinates,
+    };
+  }
   if (feature.countryCode !== "ET") {
+    observe?.({
+      stage: "resolution_unresolved",
+      reason: "outside_ethiopia",
+    });
     return {
       status: "unresolved",
       reason: "outside_ethiopia",
       coordinates,
     };
   }
-
-  const areas = await getContainingAdministrativeAreas(
-    env,
-    coordinates,
-    signal,
-  );
+  observe?.({ stage: "overpass_started" });
+  let areas: AdministrativeArea[];
+  try {
+    areas = await getContainingAdministrativeAreas(env, coordinates, signal);
+  } catch (error: unknown) {
+    observe?.({
+      stage: "overpass_failed",
+      errorCode:
+        error instanceof GeographicHierarchyError
+          ? `overpass_http_${error.status}`
+          : "overpass_unexpected_error",
+      ...(error instanceof GeographicHierarchyError
+        ? { httpStatus: error.status }
+        : {}),
+    });
+    throw error;
+  }
+  observe?.({
+    stage: "overpass_retrieved",
+    boundaryCount: areas.length,
+  });
   const cityResult = selectCanonicalCityArea(
     areas,
     feature.city,
   );
   if (!cityResult.area) {
+    observe?.({
+      stage: "canonical_area_unresolved",
+      reason: cityResult.ambiguous
+        ? "ambiguous_city_boundary"
+        : "city_boundary_missing_or_not_a_city",
+    });
+    observe?.({
+      stage: "resolution_unresolved",
+      reason: cityResult.ambiguous
+        ? "ambiguous_city_boundary"
+        : "city_boundary_missing",
+    });
     return {
       status: "unresolved",
       reason: cityResult.ambiguous
@@ -266,32 +356,64 @@ export async function resolveLocationHierarchy(
 
   const area = cityResult.area;
   const city = area.name;
+  observe?.({
+    stage: "canonical_area_selected",
+    cityAreaId: area.id,
+  });
   if (!city || !feature.country) {
+    observe?.({
+      stage: "resolution_unresolved",
+      reason: city ? "country_name_missing" : "city_boundary_missing",
+    });
     return {
       status: "unresolved",
-      reason: "city_boundary_missing",
+      reason: city ? "country_name_missing" : "city_boundary_missing",
       coordinates,
     };
   }
 
+  const resolvedLocation = {
+    latitude: coordinates.latitude,
+    longitude: coordinates.longitude,
+    address: buildAddress(feature, city),
+    city,
+    cityId: `osm:area:${area.id}`,
+    neighborhood: feature.neighborhood ?? "",
+    district: feature.district,
+    region: feature.region,
+    country: feature.country,
+    countryCode: "ET" as const,
+    geographicProvider: "openstreetmap" as const,
+    cityAreaId: area.id,
+    featureOsmType: feature.osmType,
+    featureOsmId: feature.osmId,
+  };
+  const validatedLocation =
+    normalizedPropertyLocationSchema.safeParse(resolvedLocation);
+  if (!validatedLocation.success) {
+    observe?.({
+      stage: "normalized_schema_failed",
+      errorCode: "normalized_location_schema_invalid",
+      validationIssues: validatedLocation.error.issues.map((issue) => ({
+        path: issue.path.join("."),
+        code: issue.code,
+      })),
+    });
+    observe?.({
+      stage: "resolution_unresolved",
+      reason: "normalized_location_invalid",
+    });
+    return {
+      status: "unresolved",
+      reason: "normalized_location_invalid",
+      coordinates,
+    };
+  }
+
+  observe?.({ stage: "normalized_schema_validated" });
   return {
     status: "resolved",
-    location: {
-      latitude: coordinates.latitude,
-      longitude: coordinates.longitude,
-      address: buildAddress(feature, city),
-      city,
-      cityId: `osm:area:${area.id}`,
-      neighborhood: feature.neighborhood ?? "",
-      district: feature.district,
-      region: feature.region,
-      country: feature.country,
-      countryCode: "ET",
-      geographicProvider: "openstreetmap",
-      cityAreaId: area.id,
-      featureOsmType: feature.osmType,
-      featureOsmId: feature.osmId,
-    },
+    location: validatedLocation.data,
   };
 }
 

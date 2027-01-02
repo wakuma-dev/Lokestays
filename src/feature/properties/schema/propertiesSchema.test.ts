@@ -68,5 +68,23 @@ describe("property location migration compatibility", () => {
         cityId: "osm:N:123",
       }).success,
     ).toBe(false);
+    expect(
+      normalizedPropertyLocationSchema.safeParse({
+        ...location,
+        featureOsmId: undefined,
+      }).success,
+    ).toBe(false);
+    expect(
+      normalizedPropertyLocationSchema.safeParse({
+        ...location,
+        latitude: 91,
+      }).success,
+    ).toBe(false);
+    expect(
+      normalizedPropertyLocationSchema.safeParse({
+        ...location,
+        featureOsmId: null,
+      }).success,
+    ).toBe(true);
   });
 });

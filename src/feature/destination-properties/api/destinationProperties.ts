@@ -8,7 +8,11 @@ import { getDocs,
          documentId,
  } from "firebase/firestore";
 import { db } from "@/lib/firebase/firestore";
-import { propertiesSchema } from "@/feature/properties/schema/propertiesSchema";
+import {
+  normalizedPropertyLocationSchema,
+  propertiesSchema,
+} from "@/feature/properties/schema/propertiesSchema";
+import type { Properties } from "@/feature/properties/schema/propertiesSchema";
 import { type GetDestinationPropertiesParams, 
         type GetDestinationPropertiesResponse,
         DESTINATION_PAGE_SIZE
@@ -42,20 +46,53 @@ export async function getDestinationProperties({
   const snapshot = await getDocs(propertiesQuery);
   const hasMore = snapshot.docs.length > pageSize;
   const documents = snapshot.docs.slice(0, pageSize);
-  const properties = documents.map((document) => {
-  const result = propertiesSchema.safeParse({
+  const properties: Properties[] = [];
+  let invalidCount = 0;
+  const issueCounts = new Map<string, number>();
+  const recordIssues = (
+    issues: ReadonlyArray<{ path: PropertyKey[]; code: string }>,
+  ) => {
+    for (const issue of issues) {
+      const key = `${issue.path.join(".") || "<root>"}:${issue.code}`;
+      issueCounts.set(key, (issueCounts.get(key) ?? 0) + 1);
+    }
+  };
+  for (const document of documents) {
+    const result = propertiesSchema.safeParse({
       ...document.data(),
       id: document.id,
     });
     if (!result.success) {
-      console.error("DESTINATION PROPERTY VALIDATION FAILED:", {
-        propertyId: document.id,
-        errors: result.error.issues,
-      });
-       throw new Error(`Invalid destination property document: ${document.id}`,);
+      invalidCount++;
+      recordIssues(result.error.issues);
+      continue;
     }
-    return result.data;
-  });
+    if (!result.data.location) {
+      invalidCount++;
+      recordIssues([{ path: ["location"], code: "invalid_type" }]);
+      continue;
+    }
+    const locationResult = normalizedPropertyLocationSchema.safeParse(
+      result.data.location,
+    );
+    if (!locationResult.success) {
+      invalidCount++;
+      recordIssues(locationResult.error.issues);
+      continue;
+    }
+    if (locationResult.data.cityId !== normalizedCityId) {
+      invalidCount++;
+      recordIssues([{ path: ["location", "cityId"], code: "custom" }]);
+      continue;
+    }
+    properties.push(result.data);
+  }
+  if (invalidCount > 0) {
+    console.warn("Skipped invalid destination properties.", {
+      count: invalidCount,
+      issueCounts: Object.fromEntries(issueCounts),
+    });
+  }
   return {
     properties,
     lastDocument: documents.at(-1) ?? null,

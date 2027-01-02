@@ -17,6 +17,8 @@ export function buildPropertyCityCollections(
   properties: readonly Properties[],
 ): PropertyCityCollection[] {
   const cityGroups = new Map<string, Properties[]>();
+  const cityNames = new Map<string, string>();
+  const validationIssueCounts = new Map<string, number>();
 
   let invalidLocationCount = 0;
 
@@ -32,21 +34,13 @@ export function buildPropertyCityCollections(
 
     if (!result.success) {
       invalidLocationCount++;
-
-      const diagnostic = {
-        propertyId: property.id,
-        location,
-        issues: result.error.issues.map((issue) => ({
-          path: issue.path.join("."),
-          message: issue.message,
-          code: issue.code,
-        })),
-      };
-
-      console.error(
-        "PROPERTY LOCATION VALIDATION FAILED:\n",
-        JSON.stringify(diagnostic, null, 2),
-      );
+      for (const issue of result.error.issues) {
+        const key = `${issue.path.join(".") || "<root>"}:${issue.code}`;
+        validationIssueCounts.set(
+          key,
+          (validationIssueCounts.get(key) ?? 0) + 1,
+        );
+      }
 
       continue;
     }
@@ -59,11 +53,18 @@ export function buildPropertyCityCollections(
     group.push(property);
 
     cityGroups.set(cityId, group);
+    if (!cityNames.has(cityId)) {
+      cityNames.set(cityId, normalizedLocation.city);
+    }
   }
 
   if (invalidLocationCount > 0) {
     console.warn(
-      `${invalidLocationCount} approved properties have unnormalized locations.`,
+      "Skipped approved properties with invalid normalized locations.",
+      {
+        count: invalidLocationCount,
+        issueCounts: Object.fromEntries(validationIssueCounts),
+      },
     );
   }
 
@@ -77,8 +78,7 @@ export function buildPropertyCityCollections(
       continue;
     }
 
-    const firstProperty = cityProperties[0];
-    const city = firstProperty?.location?.city.trim();
+    const city = cityNames.get(cityId);
 
     if (!city) {
       continue;

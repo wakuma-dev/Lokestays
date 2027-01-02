@@ -82,6 +82,41 @@ The application focuses on providing a clean, responsive, and intuitive experien
 
 The project follows a feature-based architecture that separates application infrastructure, shared components, business logic, and routing.
 
+## Backfilling approved property locations
+
+The location backfill CLI re-resolves stored coordinates using the location
+Worker's OpenStreetMap hierarchy. It requires a Firebase ID token with the
+`admin: true` custom claim and a deployed Worker configured with its existing
+Firestore service-account secrets.
+
+Set `LOCATION_API_URL` to the Worker origin and `FIREBASE_ID_TOKEN` in your
+local shell. The default command is a dry run and does not change Firestore:
+
+```powershell
+npm run backfill:locations
+```
+
+Review the resolved results, then explicitly apply them:
+
+```powershell
+npm run backfill:locations -- --apply
+```
+
+The migration processes records sequentially, retries only transient service
+errors with backoff, and continues after record-level failures. Its final report
+separates migrated, dry-run-ready, skipped, unresolved, and failed records.
+Structured CLI and Worker logs identify each scan, resolution, schema-validation,
+write, and read-back stage with stable error codes. A property is counted as
+migrated only after Firestore is read again and its stored normalized location
+passes the shared schema and matches the resolved location.
+The dry-run report includes affected property IDs and validation paths/codes,
+but never logs addresses or coordinate values. Invalid or missing coordinates
+are reported as skipped. Firestore update-time
+preconditions prevent overwriting records changed during resolution; a nonzero
+exit code means the run had failures or stopped before completing. Never commit
+or share the ID token. A geographic zone without a uniquely identified OSM city
+or town boundary remains unresolved rather than being used as a city.
+
 ```text
 client/
 └── src/

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { auth } from "@/lib/firebase/auth";
+import { normalizedPropertyLocationSchema } from "../schema/location.schema";
 import type {
   GeocodingFeature,
   GeocodingResponse,
@@ -12,6 +13,8 @@ import type {
 const API_BASE_URL =
   import.meta.env.VITE_LOCATION_API_URL;
 const REQUEST_TIMEOUT_MS = 8_000;
+const RESOLUTION_TIMEOUT_MS = 25_000;
+const PROPERTY_SAVE_TIMEOUT_MS = 65_000;
 const coordinatesSchema = z.object({
   latitude: z.number().finite().min(-90).max(90),
   longitude: z.number().finite().min(-180).max(180),
@@ -29,25 +32,6 @@ const geocodingFeatureSchema = z.object({
   osmType: z.enum(["N", "W", "R"]).nullable(),
   osmId: z.number().int().positive().nullable(),
 });
-const normalizedPropertyLocationSchema = z.object({
-  ...coordinatesSchema.shape,
-  address: z.string().min(1),
-  city: z.string().trim().min(1),
-  cityId: z.string().regex(/^osm:area:[1-9]\d*$/),
-  neighborhood: z.string(),
-  district: z.string().nullable(),
-  region: z.string().nullable(),
-  country: z.string().trim().min(1),
-  countryCode: z.literal("ET"),
-  geographicProvider: z.literal("openstreetmap"),
-  cityAreaId: z.number().int().positive(),
-  featureOsmType: z.enum(["N", "W", "R"]).nullable(),
-  featureOsmId: z.number().int().positive().nullable(),
-}).refine(
-  (location) =>
-    location.cityId === `osm:area:${location.cityAreaId}`,
-  "City identity must match its OpenStreetMap boundary.",
-);
 const locationResolutionSchema: z.ZodType<LocationResolution> =
   z.discriminatedUnion("status", [
     z.object({
@@ -58,9 +42,12 @@ const locationResolutionSchema: z.ZodType<LocationResolution> =
       status: z.literal("unresolved"),
       reason: z.enum([
         "outside_ethiopia",
+        "country_unconfirmed",
+        "country_name_missing",
         "no_reverse_geocode",
         "city_boundary_missing",
         "ambiguous_city_boundary",
+        "normalized_location_invalid",
       ]),
       coordinates: coordinatesSchema,
     }),
@@ -111,6 +98,7 @@ async function requestLocation<T>(
     method?: "GET" | "POST";
     body?: unknown;
     authorization?: string;
+    timeoutMs?: number;
   } = {},
 ): Promise<T> {
   if (!API_BASE_URL) {
@@ -134,7 +122,7 @@ async function requestLocation<T>(
   const timeoutId = setTimeout(() => {
     timedOut = true;
     controller.abort();
-  }, REQUEST_TIMEOUT_MS);
+  }, options.timeoutMs ?? REQUEST_TIMEOUT_MS);
   const abortRequest = () => controller.abort();
   options.signal?.addEventListener("abort", abortRequest, {
     once: true,
@@ -253,7 +241,7 @@ export async function resolveLocation(
   const result = await requestLocation(
     `/api/location/resolve?${query.toString()}`,
     resolutionResponseSchema,
-    { signal },
+    { signal, timeoutMs: RESOLUTION_TIMEOUT_MS },
   );
   return result.resolution;
 }
@@ -312,6 +300,7 @@ export async function savePropertyLocation(
         longitude: coordinates.longitude,
       },
       authorization: `Bearer ${token}`,
+      timeoutMs: PROPERTY_SAVE_TIMEOUT_MS,
     },
   );
   return result.location;

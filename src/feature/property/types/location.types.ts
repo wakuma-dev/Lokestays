@@ -29,20 +29,11 @@ export interface GeocodingFeature {
   osmType: "N" | "W" | "R" | null;
   osmId: number | null;
 }
-export interface NormalizedPropertyLocation extends Coordinates {
-  address: string;
-  city: string;
-  cityId: string;
-  neighborhood: string;
-  district: string | null;
-  region: string | null;
-  country: string;
-  countryCode: "ET";
-  geographicProvider: "openstreetmap";
-  cityAreaId: number;
-  featureOsmType: "N" | "W" | "R" | null;
-  featureOsmId: number | null;
-}
+import type { z } from "zod";
+import type { normalizedPropertyLocationSchema } from "../schema/location.schema";
+export type NormalizedPropertyLocation = z.infer<
+  typeof normalizedPropertyLocationSchema
+>;
 export type LocationResolution =
   | {
       status: "resolved";
@@ -52,9 +43,12 @@ export type LocationResolution =
       status: "unresolved";
       reason:
         | "outside_ethiopia"
+        | "country_unconfirmed"
+        | "country_name_missing"
         | "no_reverse_geocode"
         | "city_boundary_missing"
-        | "ambiguous_city_boundary";
+        | "ambiguous_city_boundary"
+        | "normalized_location_invalid";
       coordinates: Coordinates;
     };
 export interface GeocodingResponse {

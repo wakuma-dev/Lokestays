@@ -1,5 +1,5 @@
 import { Timestamp } from "firebase/firestore";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildPropertyCityCollections } from "./propertyCollections.utils";
 import type { Properties } from "../schema/propertiesSchema";
 
@@ -49,6 +49,10 @@ function createApprovedProperty(
 }
 
 describe("buildPropertyCityCollections", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("groups neighborhoods by canonical city ID and preserves the threshold", () => {
     const properties = [
       ...Array.from({ length: 4 }, (_, index) =>
@@ -79,5 +83,37 @@ describe("buildPropertyCityCollections", () => {
     );
 
     expect(buildPropertyCityCollections(properties)).toEqual([]);
+  });
+
+  it("skips legacy and non-approved properties without logging their location data", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const legacy = createApprovedProperty("legacy-1", "Hawassa");
+    legacy.location = {
+      latitude: 7.05,
+      longitude: 38.47,
+      address: "Private legacy address, Hawassa",
+      city: "Hawassa",
+      neighborhood: "",
+    };
+    const pending = createApprovedProperty("pending-1", "Hawassa");
+    pending.status = "draft";
+
+    const collections = buildPropertyCityCollections([
+        ...Array.from({ length: 7 }, (_, index) =>
+          createApprovedProperty(`valid-${index}`, "Hawassa"),
+        ),
+        legacy,
+        pending,
+      ]);
+    expect(collections).toHaveLength(1);
+    expect(collections[0]?.properties).toHaveLength(7);
+    expect(warn).toHaveBeenCalledWith(
+      "Skipped approved properties with invalid normalized locations.",
+      expect.objectContaining({ count: 1 }),
+    );
+    expect(JSON.stringify(warn.mock.calls)).not.toContain(
+      "Private legacy address",
+    );
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("legacy-1");
   });
 });

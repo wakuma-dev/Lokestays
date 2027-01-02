@@ -274,6 +274,33 @@ describe("properties.api", () => {
     });
   });
    describe("getPropertyCollections", () => {
+     it("skips invalid documents without aborting the collection build", async () => {
+       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+       firestoreState.getDocsQueue.push([
+         createPropertyDoc("bad-location", {
+           location: {
+             latitude: "invalid",
+             address: "Private address that must not be logged",
+           },
+         }),
+         createPropertyDoc("valid-property"),
+       ]);
+
+       await expect(getPropertyCollections()).resolves.toHaveLength(1);
+       expect(buildPropertyCityCollections).toHaveBeenCalledWith(
+         expect.arrayContaining([
+           expect.objectContaining({ id: "valid-property" }),
+         ]),
+       );
+       expect(
+         vi.mocked(buildPropertyCityCollections).mock.calls.at(-1)?.[0],
+       ).toHaveLength(1);
+       expect(JSON.stringify(warn.mock.calls)).not.toContain(
+         "Private address",
+       );
+       expect(JSON.stringify(warn.mock.calls)).not.toContain("bad-location");
+     });
+
     it("paginates across 100-doc batches until a partial page terminates", async () => {
       const fullPage = Array.from({ length: 100 }, (_, i) =>
         createPropertyDoc(`city-a-${i}`, {

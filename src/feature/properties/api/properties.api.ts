@@ -54,7 +54,10 @@ function parseProperty(
   if (!result.success) {
     console.error("PROPERTY VALIDATION FAILED:", {
       propertyId: id,
-      errors: result.error.issues,
+      errors: result.error.issues.map((issue) => ({
+        path: issue.path.join("."),
+        code: issue.code,
+      })),
     });
     throw new Error(`Invalid property document: ${id}`);
   }
@@ -92,7 +95,10 @@ async function getPropertyHost(
   if (!hostResult.success) {
     console.error("HOST PROFILE VALIDATION FAILED:", {
       hostId: normalizedHostId,
-      errors: hostResult.error.issues,
+      errors: hostResult.error.issues.map((issue) => ({
+        path: issue.path.join("."),
+        code: issue.code,
+      })),
     });
     return null;
   }
@@ -180,6 +186,8 @@ export async function getPropertyCollections(): Promise<
   PropertyCityCollection[]
 > {
   const properties: Properties[] = [];
+  const invalidIssueCounts = new Map<string, number>();
+  let invalidDocumentCount = 0;
   let cursor: QueryDocumentSnapshot<DocumentData> | null = null;
 
   while (true) {
@@ -195,11 +203,24 @@ export async function getPropertyCollections(): Promise<
         ...constraints,
       ),
     );
-    properties.push(
-      ...snapshot.docs.map((document) =>
-        parseProperty(document.id, document.data()),
-      ),
-    );
+    for (const document of snapshot.docs) {
+      const result = propertiesSchema.safeParse({
+        ...document.data(),
+        id: document.id,
+      });
+      if (!result.success) {
+        invalidDocumentCount++;
+        for (const issue of result.error.issues) {
+          const key = `${issue.path.join(".") || "<root>"}:${issue.code}`;
+          invalidIssueCounts.set(
+            key,
+            (invalidIssueCounts.get(key) ?? 0) + 1,
+          );
+        }
+        continue;
+      }
+      properties.push(result.data);
+    }
     if (snapshot.docs.length < COLLECTIONS_PAGE_SIZE) {
       break;
     }
@@ -207,6 +228,16 @@ export async function getPropertyCollections(): Promise<
     if (!cursor) {
       break;
     }
+  }
+
+  if (invalidDocumentCount > 0) {
+    console.warn(
+      "Skipped invalid approved property documents while building city collections.",
+      {
+        count: invalidDocumentCount,
+        issueCounts: Object.fromEntries(invalidIssueCounts),
+      },
+    );
   }
 
   return buildPropertyCityCollections(properties);

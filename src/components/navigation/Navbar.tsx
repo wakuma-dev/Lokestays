@@ -20,7 +20,6 @@ export default function Navbar() {
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
  const shouldHideSearch = hideSearchPaths.includes(location.pathname) || isDestinationPage || isPropertyDetailsPage;
-  console.log("Current Pathname:", location.pathname, "| Should Hide Search:", shouldHideSearch);
  return (
     <header className="fixed inset-x-0 z-50 backdrop-blur-xl bg-white sm:bg-[#fbfbfb] w-full flex flex-col gap-4 md:pt-5">
       <nav 

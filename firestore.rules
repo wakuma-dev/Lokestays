@@ -280,6 +280,38 @@ service cloud.firestore {
           == resource.data.get('createdAt', null);
     }
 
+    function hasNormalizedPropertyLocation(location) {
+      return location is map
+        && location.latitude is number
+        && location.latitude >= -90
+        && location.latitude <= 90
+        && location.longitude is number
+        && location.longitude >= -180
+        && location.longitude <= 180
+        && location.address is string
+        && location.address.size() >= 5
+        && location.city is string
+        && location.city.size() >= 2
+        && location.cityId is string
+        && location.cityId.matches('^osm:area:[1-9][0-9]*$')
+        && location.country is string
+        && location.country.size() >= 1
+        && location.countryCode == 'ET'
+        && location.geographicProvider == 'openstreetmap'
+        && location.cityAreaId is int
+        && location.cityAreaId > 0
+        && location.neighborhood is string
+        && location.keys().hasAll(['featureOsmType', 'featureOsmId'])
+        && location.featureOsmType in ['N', 'W', 'R', null]
+        && (
+          location.featureOsmId == null
+          || (
+            location.featureOsmId is int
+            && location.featureOsmId > 0
+          )
+        );
+    }
+
     // =========================================
     // PROPERTY DRAFT CREATION
     // =========================================
@@ -386,22 +418,7 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time
         && request.resource.data.structure is string
         && request.resource.data.privacyType is string
-        && request.resource.data.location is map
-        && request.resource.data.location.latitude is number
-        && request.resource.data.location.longitude is number
-        && request.resource.data.location.address is string
-        && request.resource.data.location.city is string
-        && request.resource.data.location.cityId is string
-        && request.resource.data.location.cityId.matches(
-          '^osm:area:[0-9]+$'
-        )
-        && request.resource.data.location.country is string
-        && request.resource.data.location.countryCode == 'ET'
-        && request.resource.data.location.geographicProvider
-          == 'openstreetmap'
-        && request.resource.data.location.cityAreaId is int
-        && request.resource.data.location.cityAreaId > 0
-        && request.resource.data.location.neighborhood is string
+        && hasNormalizedPropertyLocation(request.resource.data.location)
         && resource.data.location == request.resource.data.location
         && request.resource.data.photos is list
         && request.resource.data.photos.size() >= 1
@@ -430,6 +447,10 @@ service cloud.firestore {
         && request.resource.data.status in [
           'draft', 'pending', 'approved', 'rejected'
         ]
+        && (
+          request.resource.data.status != 'approved'
+          || hasNormalizedPropertyLocation(request.resource.data.location)
+        )
         && request.resource.data.updatedAt is timestamp
         && request.resource.data.updatedAt == request.time;
     }
