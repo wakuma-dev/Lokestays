@@ -32,8 +32,7 @@ export default function PropertyHeader({
         variant="outline"
         onClick={handleShowAll}
         aria-label={`See all stays in ${neighborhood ? `${neighborhood}, ` : ""}${city}`}
-        className="size-8 shrink-0 bg-[#EBEBEB] cursor-pointer rounded-full border-0 p-0 shadow-none hover:bg-muted"
-      >
+        className="size-8 shrink-0 bg-[#EBEBEB] cursor-pointer rounded-full border-0 p-0 shadow-none hover:bg-muted">
         <ArrowRight className="size-4" />
       </Button>
     </div>
